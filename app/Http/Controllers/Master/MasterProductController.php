@@ -314,10 +314,12 @@ class MasterProductController extends Controller
             ); // margin footer
             $mpdf->WriteHTML($cetak);
             // Output a PDF file directly to the browser
-            ob_clean();
+            if (ob_get_level() > 0) {
+                ob_end_clean();
+            }
             $mpdf->Output('Report Stock'.'('.date('Y-m-d').').pdf', 'I');
     }
-    
+
     function uploadProduct(Request $request, AdjustProductQuantityRequest $adjustProductQuantityRequest) {
         DB::beginTransaction();
         try {
