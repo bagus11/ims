@@ -599,6 +599,7 @@
         var topProductChart = null
         var topProductMode = 'monthly'
         var topProductHasLocation = $('#top_product_location').length > 0
+        var topProductCategoryLoaded = false
 
         function topProductEscape(text){
             return $('<div>').text(text == null ? '' : text).html()
@@ -612,6 +613,7 @@
             var data = {
                 'mode'        : topProductMode,
                 'location_id' : topProductHasLocation ? $('#top_product_location').val() : '',
+                'category_id' : $('#top_product_category').val(),
             }
             if(topProductMode == 'custom'){
                 data.from = $('#top_product_from').val()
@@ -623,6 +625,14 @@
             getCallbackNoSwal('getTopRequestedProduct', data, function(response){
                 $('#top_product_range').text(topProductDate(response.from) + ' - ' + topProductDate(response.to))
                 mappingTopProduct(response.data)
+                if(!topProductCategoryLoaded){
+                    topProductCategoryLoaded = true
+                    var options = '<option value="">All Categories</option>'
+                    $.each(response.categories, function(i, row){
+                        options += `<option value="${row.id}">${topProductEscape(row.name)}</option>`
+                    })
+                    $('#top_product_category').html(options)
+                }
             })
         }
         function mappingTopProduct(response){
@@ -705,6 +715,7 @@
             loadTopProduct()
         })
         $('#top_product_from, #top_product_to').on('change', loadTopProduct)
+        $('#top_product_category').on('change', loadTopProduct)
         if(topProductHasLocation){
             getCallbackNoSwal('getLocation', null, function(response){
                 var options = '<option value="">All Locations</option>'

@@ -177,6 +177,7 @@ class TransactionProductController extends Controller
             'from'        => 'required_if:mode,custom|nullable|date_format:Y-m-d',
             'to'          => 'required_if:mode,custom|nullable|date_format:Y-m-d|after_or_equal:from',
             'location_id' => 'nullable|integer',
+            'category_id' => 'nullable|integer',
         ]);
         $mode = $request->mode ?: 'monthly';
         if ($mode == 'custom') {
@@ -207,6 +208,9 @@ class TransactionProductController extends Controller
             $query->where('p.department_id', $user->departement)
                   ->where('p.location_id', $user->kode_kantor);
         }
+        if ($request->filled('category_id')) {
+            $query->where('p.category_id', $request->category_id);
+        }
         $data = $query
             ->groupBy('p.id', 'p.product_code', 'p.name', 'p.uom', 'p.location_id')
             ->select(
@@ -231,8 +235,14 @@ class TransactionProductController extends Controller
             $row->quantity     = (int) $row->quantity;
         }
 
+        $categories = CategoryModel::query();
+        if (!$user->hasPermissionTo('get-only_gm-master_product')) {
+            $categories->where('department_id', $user->departement);
+        }
+
         return response()->json([
             'data' => $data,
+            'categories' => $categories->orderBy('name')->get(['id', 'name']),
             'from' => $from->toDateString(),
             'to'   => $to->toDateString(),
         ]);

@@ -106,8 +106,13 @@
                             <span id="top_product_range" class="text-muted"></span>
                         </div>
                         <div class="col-12 col-md-8 top-product-filter">
+                            <div class="top-product-select">
+                                <select class="select2" id="top_product_category">
+                                    <option value="">All Categories</option>
+                                </select>
+                            </div>
                             @can('get-only_gm-master_product')
-                            <div class="top-product-location">
+                            <div class="top-product-select">
                                 <select class="select2" id="top_product_location"></select>
                             </div>
                             @endcan
@@ -203,7 +208,7 @@
         align-items: center;
         gap: 8px;
     }
-    .top-product-location { width: 200px; }
+    .top-product-select { width: 200px; }
     .top-product-custom { display: flex; gap: 8px; }
     .top-product-custom[hidden] { display: none; }
     .top-product-custom input { width: 140px; font-size: 10px; }
