@@ -22,6 +22,7 @@
     .low-stock-modal .modal-title { font-size: 14px; font-weight: bold; }
     .low-stock-modal .modal-body { padding: 4px 20px 16px; }
     .low-stock-modal .modal-footer { padding: 10px 20px; }
+    .low-stock-modal .modal-footer .btn { font-size: 10px; }
     .low-stock-group { margin-top: 14px; }
     .low-stock-location {
         padding: 6px 0;

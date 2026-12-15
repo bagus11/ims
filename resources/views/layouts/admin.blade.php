@@ -233,6 +233,11 @@ p {
     width: 100% !important;
     font-size: 9px;
 }
+/* <select class="select2"> yang asli disembunyikan Select2 dengan position:absolute dan lebar 1px.
+   Aturan di atas ikut mengenainya dan melebarkannya jadi 100%, sehingga halaman bisa melebar ke kanan. */
+select.select2-hidden-accessible {
+    width: 1px !important;
+}
 .select2-container--default .select2-selection--single {
     height: 35px !important;
     font-size: 9px;
