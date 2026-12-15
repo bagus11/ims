@@ -492,7 +492,10 @@
             password.focus();
             return;
         }
-        if (!window.fetch) {
+        // dibuka lewat alamat lain (mis. IP kantor) sementara form mengarah ke domain utama: kirim dengan cara biasa
+        var sameOrigin = true;
+        try { sameOrigin = new URL(form.action, window.location.href).origin === window.location.origin; } catch (e) {}
+        if (!window.fetch || !sameOrigin) {
             nativeSubmit = true;
             form.submit();
             return;
