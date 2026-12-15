@@ -449,14 +449,14 @@ class MasterProductController extends Controller
         return $pdfFileName;
     }
 
-    // Kartu Low Stock di dashboard: produk yang stoknya sudah di batas minimum atau di bawahnya.
+    // Kartu dan pop up Low Stock di dashboard: stok habis, sudah di batas minimum, atau tinggal satu di atasnya.
     function getLowStock() {
         $user = auth()->user();
         if (!$user->can('view-master_product')) {
             return response()->json(['data' => []]);
         }
         $query = ProductModel::with(['locationRelation'])
-            ->whereColumn('quantity', '<=', 'min_quantity');
+            ->whereRaw('quantity <= min_quantity + 1');
         if (!$user->hasPermissionTo('get-only_gm-master_product')) {
             $query->where('department_id', $user->departement)
                   ->where('location_id', $user->kode_kantor);
