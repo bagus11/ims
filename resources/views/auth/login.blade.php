@@ -327,7 +327,7 @@
         .enter-name { font-size: 20px; font-weight: 600; line-height: 1.2; }
         .enter-sub { font-size: 12px; color: #c9dbe3; }
 
-        /* ---------- splash saat halaman login dibuka (sekali per sesi tab) ---------- */
+        /* ---------- splash setiap kali halaman login dibuka ---------- */
         .splash {
             position: fixed;
             inset: 0;
@@ -339,7 +339,6 @@
             color: #fff;
             animation: splash-out .55s cubic-bezier(.7, 0, .2, 1) 1.25s forwards;
         }
-        .no-splash .splash { display: none; }
         .splash-inner { animation: splash-in .45s ease both; }
         .splash-brand { display: flex; align-items: center; gap: 14px; }
         .splash-brand img { width: 52px; height: 52px; border-radius: 12px; background: #fff; object-fit: contain; }
@@ -370,13 +369,6 @@
             *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
         }
     </style>
-    <script>
-        // splash hanya untuk kunjungan pertama di tab ini, bukan setiap kali halaman login dimuat ulang
-        try {
-            if (sessionStorage.getItem('ims_splash')) { document.documentElement.className += ' no-splash'; }
-            sessionStorage.setItem('ims_splash', '1');
-        } catch (e) {}
-    </script>
 </head>
 <body>
 <div class="splash" aria-hidden="true">
