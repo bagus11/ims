@@ -109,6 +109,18 @@ class ItemRequestController extends Controller
     }
 
 
+    // Kartu My Requests di dashboard: 50 permintaan terakhir milik user yang login.
+    function getMyRequest() {
+        $data = ItemRequestModel::with(['locationRelation'])
+            ->where('user_id', auth()->user()->id)
+            ->whereIn('request_type', [1, 2, 3])
+            ->orderBy('id', 'desc')
+            ->limit(50)
+            ->get();
+        return response()->json([
+            'data' => $data,
+        ]);
+    }
     function getFinalizeItem() {
         $data = ItemRequestModel::with([
             'userRelation',

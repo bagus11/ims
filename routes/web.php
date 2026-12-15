@@ -99,6 +99,7 @@ Route::group(['middleware' => ['auth']], function() {
                 Route::get('getProduct', [MasterProductController::class, 'getProduct'])->name('getProduct');
                 Route::get('getProductDashboard', [MasterProductController::class, 'getProductDashboard'])->name('getProductDashboard');
                 Route::get('getActiveProduct', [MasterProductController::class, 'getActiveProduct'])->name('getActiveProduct');
+                Route::get('getLowStock', [MasterProductController::class, 'getLowStock'])->name('getLowStock');
                 Route::get('getProductMin', [MasterProductController::class, 'getProductMin'])->name('getProductMin');
                 Route::post('addProduct', [MasterProductController::class, 'addProduct'])->name('addProduct');
                 Route::get('detailProduct', [MasterProductController::class, 'detailProduct'])->name('detailProduct');
@@ -150,6 +151,7 @@ Route::group(['middleware' => ['auth']], function() {
             });
               
                 Route::get('getItemRequest', [ItemRequestController::class, 'getItemRequest'])->name('getItemRequest');
+                Route::get('getMyRequest', [ItemRequestController::class, 'getMyRequest'])->name('getMyRequest');
                 Route::get('getFinalizeItem', [ItemRequestController::class, 'getFinalizeItem'])->name('getFinalizeItem');
                 Route::post('addTransaction', [ItemRequestController::class, 'addTransaction'])->name('addTransaction');
                 Route::get('detailTransaction', [ItemRequestController::class, 'detailTransaction'])->name('detailTransaction');

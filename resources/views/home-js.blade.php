@@ -1,64 +1,97 @@
 <script>
-    //Call Function
-    var data_first ={
-        'location+id' : $('#select_location_filter').val()
-    }
-        getCallback('getProductDashboard',data_first,function(response){
-            swal.close()
-            mappingTable(response.data)
-        })
-        getCallback('getAssignment',null,function(response){
-            swal.close()
-            mappingTableAssignment(response.data)
-        })
-        var dataDashboard = {
-            'from' : $('#from').val(),
-            'to' : $('#to').val(),
+    // Call Function
+        function dashEscape(text){
+            return $('<div>').text(text == null ? '-' : text).html()
         }
-        getCallback('getHistoryProductDashboard',dataDashboard,function(response){
-            swal.close()
-            mappingTableStock(response.data)
-        })
-        getCallbackNoSwal('getFinalizeItem', null, function(response){
-            mappingTableFinal(response.data)
-        })
-        $('#select_location_filter').on('change', function(){
-            var data = {
-                'location_id' : $('#select_location_filter').val()
+        function dashDateTime(value){
+            return moment(value).format('YYYY-MM-DD HH:mm:ss')
+        }
+        function requestStatusLabel(row){
+            if(row.status == 1) return 'NEW'
+            if(row.status == 2) return 'Partialy Approve'
+            if(row.status == 3) return 'On Progress'
+            if(row.status == 4) return 'Checking'
+            if(row.status == 5) return 'Revision'
+            if(row.status == 6) return row.checking == 1 ? 'Checking' : 'DONE'
+            if(row.status == 7) return 'Reject'
+            return '-'
+        }
+        function requestTypeLabel(type){
+            return type == 1 ? 'Request' : type == 2 ? 'Return' : type == 3 ? 'Disposal' : '-'
+        }
+        var dashPaginate = {
+            'paginate': {
+                'previous': '<span class="prev-icon"><i class="fa-solid fa-arrow-left"></i></span>',
+                'next': '<span class="next-icon"><i class="fa-solid fa-arrow-right"></i></span>'
             }
-            getCallback('getProductDashboard',data,function(response){
-                swal.close()
+        }
+
+        function loadCurrentStock(){
+            if($('#product_table').length == 0) return
+            getCallbackNoSwal('getProductDashboard', { 'location_id' : $('#select_location_filter').val() || '' }, function(response){
                 mappingTable(response.data)
             })
-        })
-   
+        }
+        function loadAssignment(){
+            if($('#assignment_table').length == 0) return
+            getCallbackNoSwal('getAssignment', null, function(response){
+                $('#approval_count').text(response.data.length)
+                // untuk pemohon, kartu ini hanya muncul kalau memang ada yang harus disetujui
+                if($('#my_request_table').length > 0){
+                    $('#approval_card').prop('hidden', response.data.length == 0)
+                    if(response.data.length == 0) return
+                }
+                mappingTableAssignment(response.data)
+            })
+        }
+        function loadFinalize(){
+            if($('#finalize_table').length == 0) return
+            getCallbackNoSwal('getFinalizeItem', null, function(response){
+                mappingTableFinal(response.data)
+            })
+        }
+        function loadStockMoveDashboard(){
+            if($('#stock_move_table').length == 0) return
+            getCallbackNoSwal('getHistoryProductDashboard', { 'from' : $('#from').val(), 'to' : $('#to').val() }, function(response){
+                mappingTableStock(response.data)
+            })
+        }
+        function loadLowStock(){
+            if($('#low_stock_table').length == 0) return
+            getCallbackNoSwal('getLowStock', null, function(response){
+                mappingTableLowStock(response.data)
+            })
+        }
+        function loadMyRequest(){
+            if($('#my_request_table').length == 0) return
+            getCallbackNoSwal('getMyRequest', null, function(response){
+                mappingTableMyRequest(response.data)
+            })
+        }
 
-    //Call Function
+        loadAssignment()
+        loadFinalize()
+        loadLowStock()
+        loadCurrentStock()
+        loadStockMoveDashboard()
+        loadMyRequest()
+        if($('#select_location_filter').length > 0){
+            getCallbackNoSwal('getLocation', null, function(response){
+                var options = '<option value="">All Locations</option>'
+                $.each(response.data, function(i, row){
+                    options += '<option value="' + row.id + '">' + dashEscape(row.name) + '</option>'
+                })
+                $('#select_location_filter').html(options)
+            })
+        }
+    // Call Function
 
     // Operation
-        $('#from').on('change', function(){
-            var data = {
-            'from' : $('#from').val(),
-            'to' : $('#to').val(),
-        }
-            getCallbackNoSwal('getHistoryProductDashboard',data,function(response){
-                swal.close()
-                mappingTableStock(response.data)
-            })
-        })
-        $('#to').on('change', function(){
-            var data = {
-            'from' : $('#from').val(),
-            'to' : $('#to').val(),
-        }
-            getCallbackNoSwal('getHistoryProductDashboard',data,function(response){
-                swal.close()
-                mappingTableStock(response.data)
-            })
-        })
+        $('#select_location_filter').on('change', loadCurrentStock)
+        $('#from, #to').on('change', loadStockMoveDashboard)
 
         // FInalized
-        $('#finalize_table').on('click', '.stepApproval', function(){
+        $('#finalize_table, #my_request_table').on('click', '.stepApproval', function(){
                         var data = {
                         'id':$(this).data('tc') ,
                         'des':$(this).data('des') ,
@@ -76,18 +109,7 @@
                                             ${fileName[2]} </a>`
                         }
                        
-                        var status ='';
-                        if(response.detail.status == 1){
-                            status ='NEW'
-                        }else if(response.detail.status == 2){
-                            status ='Partialy Approve'
-                        }else if( response.detail.status == 3){
-                            status ='On Progress'
-                        }else if( response.detail.status == 4){
-                            status ='DONE'
-                        }else if(response.detail.status == 5){
-                            status ='Reject'
-                        }
+                        var status = requestStatusLabel(response.detail)
                         var approverName = response.detail.approval_id == 0 ?' - ': response.detail.approval_relation.name
                         $('#detail_transaction_code').html(': '+ response.detail.request_code)
                         $('#detail_location_id').html(': '+response.detail.location_relation.name)
@@ -183,9 +205,7 @@
                     $('.message_error').html('')
                     toastr['success'](response.meta.message);
                     $('#updateProgressModal').modal('hide')
-                    getCallbackNoSwal('getFinalizeItem', null, function(response){
-                        mappingTableFinal(response.data)
-                    })
+                    loadFinalize()
                     $('#btn_update_progress').prop('disabled', false)
                 })
             })
@@ -270,266 +290,168 @@
                 swal.close()
                 $('#approvalTransactionModal').modal('hide')
                     toastr['success'](response.meta.message);
-                    getCallbackNoSwal('getAssignment',null,function(res){
-                        mappingTableAssignment(res.data)
-                    })
-                     getCallbackNoSwal('getFinalizeItem', null, function(response){
-                        mappingTableFinal(response.data)
-                    })
+                    loadAssignment()
+                    loadFinalize()
+                    loadMyRequest()
             })
         })
         // Assignment
     // Operation
-      getActiveItems('getLocation', null, 'select_location_filter', 'Location')
-    getCallbackNoSwal('getProductMin', null, function(response) {
-        if (response.data.length > 0) {
-            const groupedByLocation = {};
-
-            response.data.forEach(item => {
-                const locationName = item.location_relation?.name || 'Unknown';
-                if (!groupedByLocation[locationName]) {
-                    groupedByLocation[locationName] = [];
-                }
-                groupedByLocation[locationName].push(item);
+    // Function
+        function dashTable(id, rows, options){
+            $('#' + id).DataTable().clear();
+            $('#' + id).DataTable().destroy();
+            $('#' + id + ' > tbody:first').html(rows);
+            $('#' + id).DataTable($.extend({
+                dom: 'rtip',
+                scrollX: true,
+                scrollY: 300,
+                language: dashPaginate,
+                pagingType: 'simple',
+                pageLength: 10
+            }, options)).columns.adjust();
+        }
+        function mappingTable(response) {
+            var data = '';
+            for (var i = 0; i < response.length; i++) {
+                var low = response[i].quantity <= response[i].min_quantity ? ' class="dash-low"' : '';
+                data += `<tr${low}>
+                            ${dashIsGm ? `<td>${dashEscape(response[i].location_relation ? response[i].location_relation.name : '-')}</td>` : ''}
+                            <td>${dashEscape(response[i].name)}</td>
+                            <td class="text-right">${response[i].quantity}</td>
+                            <td>${dashEscape(response[i].uom)}</td>
+                        </tr>`;
+            }
+            dashTable('product_table', data, { order: [[dashIsGm ? 1 : 0, 'asc']] });
+        }
+        function mappingTableLowStock(response) {
+            var data = '';
+            for (var i = 0; i < response.length; i++) {
+                data += `<tr${response[i].quantity <= 0 ? ' class="dash-low"' : ''}>
+                            ${dashIsGm ? `<td>${dashEscape(response[i].location_relation ? response[i].location_relation.name : '-')}</td>` : ''}
+                            <td>${dashEscape(response[i].name)}</td>
+                            <td class="text-right">${response[i].quantity}</td>
+                            <td class="text-right">${response[i].min_quantity}</td>
+                            <td>${dashEscape(response[i].uom)}</td>
+                        </tr>`;
+            }
+            $('#low_stock_count').text(response.length);
+            dashTable('low_stock_table', data, { order: [[dashIsGm ? 2 : 1, 'asc']] });
+            renderLowStockModal(response);
+        }
+        // Pop up stok menipis: satu tabel per lokasi, yang habis diberi tanda.
+        function renderLowStockModal(response) {
+            if (response.length == 0 || $('#productMinModal').length == 0) {
+                return;
+            }
+            var groups = {};
+            var empty = 0;
+            response.forEach(function (item) {
+                var location = item.location_relation ? item.location_relation.name : '-';
+                (groups[location] = groups[location] || []).push(item);
+                if (item.quantity <= 0) empty++;
             });
-
-            let tableHtml = '';
-
-            Object.keys(groupedByLocation).forEach(location => {
-                tableHtml += `
-                    <h5 style="margin-top:20px; color:#333;">Location : ${location}</h5>
-                    <div style="overflow-x: auto;">
-                        <table class="table table-bordered" style="width:100%; text-align:left;">
-                            <thead>
-                                <tr>
-                                    <th>No</th>
-                                    <th>Product Code</th>
-                                    <th>Name</th>
-                                    <th>Min Quantity</th>
-                                    <th>Quantity</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                `;
-
-                groupedByLocation[location].forEach((item, index) => {
-                    const isMenipis = item.quantity === 0 || item.quantity < item.min_quantity;
-                    const colorStyle = isMenipis ? 'color:red;' : 'color:black;';
-                    tableHtml += `
-                        <tr style="${colorStyle}">
-                            <td>${index + 1}</td>
-                            <td>${item.product_code}</td>
-                            <td>${item.name}</td>
-                            <td>${item.min_quantity}</td>
-                            <td>${item.quantity}</td>
-                        </tr>
-                    `;
+            var html = '';
+            Object.keys(groups).sort().forEach(function (location) {
+                var rows = '';
+                groups[location].forEach(function (item) {
+                    rows += `<tr>
+                                <td>${dashEscape(item.product_code)}</td>
+                                <td>${dashEscape(item.name)}</td>
+                                <td class="text-right">${item.quantity} ${dashEscape(item.uom)}</td>
+                                <td class="text-right">${item.min_quantity} ${dashEscape(item.uom)}</td>
+                                <td>${item.quantity <= 0 ? '<span class="low-stock-tag low-stock-tag-out">Out of stock</span>' : '<span class="low-stock-tag">Low</span>'}</td>
+                            </tr>`;
                 });
-
-                tableHtml += `
-                            </tbody>
-                        </table>
-                    </div>
-                `;
+                html += `<div class="low-stock-group">
+                            <div class="low-stock-location">${dashEscape(location)}<span>${groups[location].length}</span></div>
+                            <table class="table table-sm mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="width:18%">Code</th>
+                                        <th>Product</th>
+                                        <th class="text-right" style="width:14%">Quantity</th>
+                                        <th class="text-right" style="width:14%">Min</th>
+                                        <th style="width:16%">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rows}</tbody>
+                            </table>
+                        </div>`;
             });
-
-            // Inject HTML ke dalam modal
-            document.getElementById('productMinModalBody').innerHTML = tableHtml;
-
-            // // Tampilkan modal (pakai Bootstrap 5)
-            // const modal = new bootstrap.Modal(document.getElementById('productMinModal'));
-            // modal.show();
+            $('#productMinModalSummary').text(response.length + ' products, ' + empty + ' out of stock');
+            $('#productMinModalBody').html(html);
             $('#productMinModal').modal('show');
         }
-    });
-
-    // Function
-    function mappingTable(response) {
-        var data = '';
-        $('#product_table').DataTable().clear();
-        $('#product_table').DataTable().destroy();
-
-        for (i = 0; i < response.length; i++) {
-            var css = '';
-            if (response[i].quantity <= response[i].min_quantity) {
-                css = 'color : red; font-weight:bold';
+        function mappingTableMyRequest(response) {
+            var data = '';
+            for (var i = 0; i < response.length; i++) {
+                data += `<tr>
+                            <td>${dashDateTime(response[i].created_at)}</td>
+                            <td>${dashEscape(response[i].request_code)}</td>
+                            <td>${requestTypeLabel(response[i].request_type)}</td>
+                            <td>${dashEscape(response[i].location_relation ? response[i].location_relation.name : '-')}</td>
+                            <td>${requestStatusLabel(response[i])}</td>
+                            <td class="text-center">
+                                <button title="Detail" class="stepApproval btn btn-sm btn-info rounded" data-tc="${dashEscape(response[i].request_code)}" data-des="${response[i].des_location_id}" data-toggle="modal" data-target="#detailTransacrionModal">
+                                    <i class="fas fa-solid fa-user"></i>
+                                </button>
+                            </td>
+                        </tr>`;
             }
-
-            // var editBuffer = `
-            //     <button title="Edit Buffer" class="editBufferProduct btn btn-sm btn-secondary rounded" 
-            //         data-code="${response[i]['product_code']}" 
-            //         data-id="${response[i]['id']}" 
-            //         data-toggle="modal" 
-            //         data-target="#editBufferProductModal">
-            //         <i class="fas fa-solid fa-gears"></i>
-            //     </button>
-            // `;
-
-            data += `
-                <tr style="text-align: center;">
-                    <td style="width:25%;text-align:left;${css}">${response[i].location_relation.name}</td>
-                    <td style="width:35%;text-align:left;${css}">${response[i].name}</td>
-                    <td style="width:15%;text-align:center;${css}">${response[i].quantity}</td>
-                    <td style="width:15%;text-align:center;${css}">${response[i].uom}</td>
-                </tr>
-            `;
+            dashTable('my_request_table', data, { order: [[0, 'desc']], scrollY: 420 });
         }
-
-        $('#product_table > tbody:first').html(data);
-        $('#product_table').DataTable({
-            dom: 'rtip',
-            scrollX: true,
-            language: {
-                'paginate': {
-                    'previous': '<span class="prev-icon"><i class="fa-solid fa-arrow-left"></i></span>',
-                    'next': '<span class="next-icon"><i class="fa-solid fa-arrow-right"></i></span>'
-                }
-            },
-            searching: true,
-            pagingType: "simple",
-            iDisplayLength: 10,
-            scrollY: 300,
-            order: [[1, 'asc']] // Column index 1 (quantity) ordered ascending
-        }).columns.adjust();
-    }
-
-
         function mappingTableAssignment(response){
-            var data =''
-            $('#assignment_table').DataTable().clear();
-            $('#assignment_table').DataTable().destroy();
-
-            var data=''
-                    for(i = 0; i < response.length; i++ )
-                    {
-                        const d = new Date(response[i].created_at)
-                        const date = d.toISOString().split('T')[0];
-                        const time = d.toTimeString().split(' ')[0];
-                        var editBuffer =` <button title="Edit Buffer" class="editBufferProduct btn btn-sm btn-secondary rounded" data-code="${response[i]['product_code']}" data-id="${response[i]['id']}" data-toggle="modal" data-target="#editBufferProductModal">
-                                            <i class="fas fa-solid fa-gears"></i>
-                                        </button>`
-                        
-                        data += `<tr style="text-align: center;">
-                                    <td style="width:25%;text-align:center">${date} ${time}</td>
-                                    <td style="width:25%;text-align:left">${response[i].request_code}</td>
-                                    <td style="text-align:left;widht:35%">${response[i].user_relation.name}</td>
-                                    <td style="width:15%;text-align:center">
-                                           <button title="Detail" class="approvalTransaction btn btn-sm btn-info rounded" data-tc="${response[i].request_code}"   data-des="${response[i].des_location_id}" data-toggle="modal" data-target="#approvalTransactionModal">
-                                                <i class="fa-solid fa-tag"></i>
-                                            </button>
-                                       
-                                    </td>
-                                </tr>
-                            `;
-                    }
-            $('#assignment_table > tbody:first').html(data);
-            $('#assignment_table').DataTable({
-                dom: 'rtip',
-                scrollX  : true,
-                language: {
-                    'paginate': {
-                    'previous': '<span class="prev-icon"><i class="fa-solid fa-arrow-left"></i></span>',
-                    'next': '<span class="next-icon"><i class="fa-solid fa-arrow-right"></i></span>'
-                    }
-                },
-                searching :true,
-                pagingType: "simple",
-                iDisplayLength:10,
-                scrollY:300
-                
-            }).columns.adjust()
-        
+            var data = '';
+            for (var i = 0; i < response.length; i++) {
+                data += `<tr>
+                            <td>${dashDateTime(response[i].created_at)}</td>
+                            <td>${dashEscape(response[i].request_code)}</td>
+                            <td>${dashEscape(response[i].user_relation ? response[i].user_relation.name : '-')}</td>
+                            <td class="text-center">
+                                <button title="Detail" class="approvalTransaction btn btn-sm btn-info rounded" data-tc="${dashEscape(response[i].request_code)}" data-des="${response[i].des_location_id}" data-toggle="modal" data-target="#approvalTransactionModal">
+                                    <i class="fa-solid fa-tag"></i>
+                                </button>
+                            </td>
+                        </tr>`;
+            }
+            dashTable('assignment_table', data, { order: [[0, 'desc']] });
         }
         function mappingTableFinal(response){
-            var data =''
-            $('#finalize_table').DataTable().clear();
-            $('#finalize_table').DataTable().destroy();
-
-            var data=''
-                    for(i = 0; i < response.length; i++ )
-                    {
-                        var btnChecking = ``
-                        if(response[i].approval_id == authId){
-                            btnChecking = ` <button title="Update Progress" class="updateProgress btn btn-sm btn-warning rounded" data-tc="${response[i].request_code}"   data-des="${response[i].des_location_id}" data-toggle="modal" data-target="#updateProgressModal">
-                                                                           <i class="fas fa-solid fa-edit"></i>
-                                                                       </button>     `
-                        }else{
-                            var btnChecking = `
-                          <button title="Detail" class="stepApproval btn btn-sm btn-info rounded" data-tc="${response[i].request_code}"   data-des="${response[i].des_location_id}" data-toggle="modal" data-target="#detailTransacrionModal">
-                                                        <i class="fas fa-solid fa-user"></i>
-                        `
-                        }
-                        const d = new Date(response[i].created_at)
-                        const date = d.toISOString().split('T')[0];
-                        const time = d.toTimeString().split(' ')[0];
-                                        if(response[i].status == 3){
-                                            data += `<tr style="text-align: center;">
-                                                        <td style="width:25%;text-align:center">${date} ${time}</td>
-                                                        <td style="width:25%;text-align:left">${response[i].request_code}</td>
-                                                        <td style="text-align:left;widht:35%">${response[i].user_relation.name}</td>
-                                                        <td style="width:15%;text-align:center">
-                                                        ${btnChecking}                               
-                                                        </td>
-                                                    </tr>
-                                                `;
-                                        }
-                    }
-            $('#finalize_table > tbody:first').html(data);
-            $('#finalize_table').DataTable({
-                dom: 'rtip',
-                scrollX  : true,
-                language: {
-                    'paginate': {
-                    'previous': '<span class="prev-icon"><i class="fa-solid fa-arrow-left"></i></span>',
-                    'next': '<span class="next-icon"><i class="fa-solid fa-arrow-right"></i></span>'
-                    }
-                },
-                searching :true,
-                pagingType: "simple",
-                iDisplayLength:10,
-                scrollY:300
-                
-            }).columns.adjust()
-        
+            var data = '';
+            var count = 0;
+            for (var i = 0; i < response.length; i++) {
+                if (response[i].status != 3) continue;
+                count++;
+                var button = response[i].approval_id == authId
+                    ? `<button title="Update Progress" class="updateProgress btn btn-sm btn-warning rounded" data-tc="${dashEscape(response[i].request_code)}" data-des="${response[i].des_location_id}" data-toggle="modal" data-target="#updateProgressModal">
+                            <i class="fas fa-solid fa-edit"></i>
+                        </button>`
+                    : `<button title="Detail" class="stepApproval btn btn-sm btn-info rounded" data-tc="${dashEscape(response[i].request_code)}" data-des="${response[i].des_location_id}" data-toggle="modal" data-target="#detailTransacrionModal">
+                            <i class="fas fa-solid fa-user"></i>
+                        </button>`;
+                data += `<tr>
+                            <td>${dashDateTime(response[i].created_at)}</td>
+                            <td>${dashEscape(response[i].request_code)}</td>
+                            <td>${dashEscape(response[i].user_relation ? response[i].user_relation.name : '-')}</td>
+                            <td class="text-center">${button}</td>
+                        </tr>`;
+            }
+            $('#finalize_count').text(count);
+            dashTable('finalize_table', data, { order: [[0, 'desc']] });
         }
         function mappingTableStock(response){
-            var data =''
-            $('#stock_move_table').DataTable().clear();
-            $('#stock_move_table').DataTable().destroy();
-
-            var data=''
-                    for(i = 0; i < response.length; i++ )
-                    {    
-                        const d = new Date(response[i].created_at)
-                        const date = d.toISOString().split('T')[0];
-                        const time = d.toTimeString().split(' ')[0];
-                        data += `<tr style="text-align: center;">
-                                    <td style="text-align:center;width: 50px">${date} ${time}</td>
-                                    <td style="text-align:center;width: 50px">${response[i].transaction_relation.request_code}</td>
-                                    <td style="text-align:left;width: 100px">${response[i].item_relation.name}</td>
-                                    <td style="text-align:center;width: 50px">${response[i].quantity_request} ${response[i].item_relation.uom}</td>
-
-                                  
-                                </tr>
-                            `;
-                    }
-            $('#stock_move_table > tbody:first').html(data);
-            $('#stock_move_table').DataTable({
-                dom: 'rtip',
-                scrollX  : true,
-                language: {
-                    'paginate': {
-                    'previous': '<span class="prev-icon"><i class="fa-solid fa-arrow-left"></i></span>',
-                    'next': '<span class="next-icon"><i class="fa-solid fa-arrow-right"></i></span>'
-                    }
-                },
-                searching :true,
-                pagingType: "simple",
-                iDisplayLength:10,
-                scrollY:260,
-                order: [[0, 'desc']]
-            }).columns.adjust()
-        
+            var data = '';
+            for (var i = 0; i < response.length; i++) {
+                var item = response[i].item_relation || {};
+                data += `<tr>
+                            <td>${dashDateTime(response[i].created_at)}</td>
+                            <td>${dashEscape(response[i].request_code)}</td>
+                            <td>${dashEscape(item.name)}</td>
+                            <td class="text-right">${response[i].quantity_request} ${dashEscape(item.uom)}</td>
+                        </tr>`;
+            }
+            dashTable('stock_move_table', data, { order: [[0, 'desc']], scrollY: 260 });
         }
 
 
