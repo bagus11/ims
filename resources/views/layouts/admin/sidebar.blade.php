@@ -1,4 +1,4 @@
-<aside class="main-sidebar sidebar-light-primary ims-sidebar">
+<aside class="main-sidebar sidebar-dark-primary ims-sidebar">
     <a href="{{ url('home') }}" class="brand-link">
         <div id="60_container" hidden>
             <img src="{{asset('60.png')}}" alt="IMS">
@@ -8,23 +8,6 @@
         </div>
     </a>
     <div class="sidebar">
-        @php
-            $sidebarWords = preg_split('/\s+/', trim(auth()->user()->name));
-            $sidebarInitials = strtoupper(mb_substr($sidebarWords[0] ?? '', 0, 1) . mb_substr($sidebarWords[1] ?? '', 0, 1));
-            $sidebarRole = auth()->user()->roles->pluck('name')->first();
-        @endphp
-        <div class="user-panel">
-            <div class="image">
-                <span class="ims-avatar">{{ $sidebarInitials }}</span>
-            </div>
-            <div class="info">
-                <div class="ims-user-name">{{auth()->user()->name}}</div>
-                @if($sidebarRole)
-                    <div class="ims-user-role">{{ $sidebarRole }}</div>
-                @endif
-            </div>
-        </div>
-
         <nav>
             <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
                 @php

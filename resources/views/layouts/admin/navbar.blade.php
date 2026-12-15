@@ -8,7 +8,18 @@
     <ul class="navbar-nav ml-auto">
         <li class="nav-item dropdown">
             <a href="#" data-toggle="dropdown" class="nav-link ims-user-menu" aria-haspopup="true" aria-expanded="false">
-                <span>{{ auth()->user()->name }}</span>
+                @php
+                    $navWords = preg_split('/\s+/', trim(auth()->user()->name));
+                    $navInitials = strtoupper(mb_substr($navWords[0] ?? '', 0, 1) . mb_substr($navWords[1] ?? '', 0, 1));
+                    $navRole = auth()->user()->roles->pluck('name')->first();
+                @endphp
+                <span class="ims-avatar">{{ $navInitials }}</span>
+                <span class="ims-user-text">
+                    <span class="ims-user-name">{{ auth()->user()->name }}</span>
+                    @if($navRole)
+                        <span class="ims-user-role">{{ $navRole }}</span>
+                    @endif
+                </span>
                 <i class="fas fa-angle-down"></i>
             </a>
             <div class="dropdown-menu dropdown-menu-right ims-user-dropdown">

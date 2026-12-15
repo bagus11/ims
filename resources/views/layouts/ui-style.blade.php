@@ -201,66 +201,79 @@
     .table.trx-list th.ui-check, .table.trx-list td.ui-check { width: 36px; text-align: center; }
 
     /* ---------- sidebar dan navbar ---------- */
-    .ims-sidebar.main-sidebar { background: #fff; border-right: 1px solid #e3e9ec; box-shadow: none !important; }
+    .ims-sidebar.main-sidebar { background: #21343e; box-shadow: none !important; }
     .ims-sidebar .brand-link {
+        display: block;
+        height: 57px;
+        padding: 9px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, .08) !important;
+        background: transparent;
+    }
+    .ims-sidebar .brand-link > div {
         display: flex;
         align-items: center;
         justify-content: center;
-        height: 57px;
-        padding: 0 10px;
-        border-bottom: 1px solid #e3e9ec !important;
+        height: 38px;
+        border-radius: 8px;
         background: #fff;
     }
-    .ims-sidebar .brand-link img { display: block; height: 30px; max-width: 100%; }
-    .ims-sidebar .sidebar { padding: 0 10px; }
-    .ims-sidebar .user-panel {
-        display: flex;
-        align-items: center;
-        margin: 14px 0 12px;
-        padding: 0 4px 14px;
-        border-bottom: 1px solid #e3e9ec !important;
-        overflow: hidden;
-        white-space: nowrap;
-    }
-    .ims-sidebar .user-panel .image { flex: none; padding: 0; }
-    .ims-sidebar .user-panel .info { min-width: 0; padding: 0 0 0 10px; line-height: 1.35; }
-    .ims-avatar {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        background: #e1ebf0;
-        color: #34505d;
-        font-size: 12px;
-        font-weight: 600;
-    }
-    .ims-user-name { overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 600; color: #1c2b33; }
-    .ims-user-role { font-size: 10px; color: #6c757d; }
-    .ims-sidebar .nav-sidebar > .nav-item { margin-bottom: 2px; }
+    .ims-sidebar .brand-link > div[hidden] { display: none; }
+    .ims-sidebar .brand-link img { display: block; height: 26px; max-width: 100%; }
+    .ims-sidebar .sidebar { padding: 14px 10px 10px; scrollbar-color: #3d5562 transparent; }
+    .ims-sidebar .nav-sidebar > .nav-item { margin-bottom: 3px; }
     .ims-sidebar .nav-sidebar .nav-link {
+        padding: 9px 12px;
         border-radius: 8px;
-        color: #4a5a63;
-        font-size: 12px;
+        color: #c3d1d8;
+        font-size: 12.5px;
         box-shadow: none !important;
     }
-    .ims-sidebar .nav-sidebar .nav-link ion-icon { width: 17px; height: 17px; font-size: 17px !important; zoom: 1; vertical-align: middle; color: #6b7f88; }
-    .ims-sidebar .nav-sidebar .nav-link.active ion-icon, .ims-sidebar .nav-sidebar .nav-item.menu-open > .nav-link ion-icon { color: #34505d; }
+    .ims-sidebar .nav-sidebar .nav-link ion-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px !important;
+        zoom: 1;
+        vertical-align: middle;
+        color: #8fa8b4;
+    }
     .ims-sidebar .nav-sidebar .nav-link p { vertical-align: middle; }
-    .ims-sidebar .nav-sidebar .nav-link:hover { background: #f1f5f7; color: #1c2b33; }
+    .ims-sidebar .nav-sidebar .nav-link > p > .right { top: .75rem; color: #8fa8b4; }
+    .ims-sidebar .nav-sidebar .nav-link:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+    .ims-sidebar .nav-sidebar .nav-link:hover ion-icon { color: #fff; }
     .ims-sidebar .nav-sidebar .nav-link.active,
-    .ims-sidebar .nav-sidebar .nav-link.active:hover { background: #e1ebf0 !important; color: #34505d !important; font-weight: 600; }
-    .ims-sidebar .nav-sidebar > .nav-item.menu-open > .nav-link { background: transparent; color: #1c2b33; font-weight: 600; }
-    .ims-sidebar .nav-treeview { margin: 2px 0 6px 19px; padding-left: 8px; border-left: 1px solid #e3e9ec; }
-    .ims-sidebar .nav-treeview .nav-item { width: 100%; }
-    .ims-sidebar .nav-treeview .nav-link { padding: 6px 10px; font-size: 11.5px; }
+    .ims-sidebar .nav-sidebar .nav-link.active:hover { background: #6B92A4 !important; color: #fff !important; font-weight: 600; }
+    .ims-sidebar .nav-sidebar .nav-link.active ion-icon { color: #fff; }
+    .ims-sidebar .nav-sidebar > .nav-item.menu-open > .nav-link { background: transparent; color: #fff; font-weight: 600; }
+    .ims-sidebar .nav-sidebar > .nav-item.menu-open > .nav-link ion-icon { color: #fff; }
+    .ims-sidebar .nav-treeview { margin: 2px 0 6px; }
+    .ims-sidebar .nav-treeview .nav-item { width: 100%; margin-bottom: 1px; }
+    .ims-sidebar .nav-sidebar .nav-treeview > .nav-item > .nav-link { padding: 7px 12px 7px 40px; color: #b7c8d0; font-size: 12px; }
+    .ims-sidebar .nav-sidebar .nav-treeview > .nav-item > .nav-link:hover { color: #fff; }
     .ims-navbar.main-header { min-height: 57px; border-bottom: 1px solid #e3e9ec; background: #fff; }
     .ims-navbar .nav-link { color: #4a5a63; }
     .ims-navbar #collapse_id { display: flex; align-items: center; height: 40px; font-size: 15px; }
     .ims-navbar .nav-link:hover { color: #1c2b33; }
     .ims-page-title { margin-left: 6px; font-size: 14px; font-weight: 600; color: #1c2b33; }
-    .ims-user-menu { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-    .ims-user-dropdown { min-width: 160px; font-size: 12px; }
+    .ims-user-menu { display: flex; align-items: center; gap: 10px; padding-top: 4px; padding-bottom: 4px; }
+    .ims-avatar {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #21343e;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .ims-user-text { display: flex; flex-direction: column; line-height: 1.3; text-align: left; }
+    .ims-user-name { font-size: 12px; font-weight: 600; color: #1c2b33; }
+    .ims-user-role { font-size: 10px; color: #6c757d; }
+    .ims-user-dropdown { min-width: 160px; }
     .ims-user-dropdown .dropdown-item { padding: 8px 16px; font-size: 12px !important; }
+    @media (max-width: 575.98px) {
+        .ims-user-text { display: none; }
+    }
 </style>
