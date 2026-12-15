@@ -268,6 +268,125 @@
 
 
 
+    // Transaction detail (dipakai pop up detail / finalize di Multiple Request dan Dashboard)
+        var trxAssetBase = "{{ URL::asset('') }}"
+        function trxEscape(text){
+            return $('<div>').text(text == null ? '' : text).html()
+        }
+        function trxDateTime(value, format){
+            return value ? moment(value).format(format || 'YYYY-MM-DD HH:mm') : '-'
+        }
+        // remark disimpan sebagai HTML dari editor; di sini hanya teksnya yang ditampilkan
+        function trxPlainText(html){
+            if(html == null) return ''
+            var marked = String(html).replace(/<\/(p|div|li|h[1-6]|tr)>|<br\s*\/?>/gi, '$&\n')
+            var doc = new DOMParser().parseFromString(marked, 'text/html')
+            return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim()
+        }
+        function trxStatus(row){
+            if(row.status == 1) return { label : 'New', tone : 'new' }
+            if(row.status == 2) return { label : 'Partially Approved', tone : 'progress' }
+            if(row.status == 3) return { label : 'On Progress', tone : 'progress' }
+            if(row.status == 4) return { label : 'Checking', tone : 'progress' }
+            if(row.status == 5) return { label : 'Revision', tone : 'revision' }
+            if(row.status == 6) return row.checking == 1 ? { label : 'Checking', tone : 'progress' } : { label : 'Done', tone : 'done' }
+            if(row.status == 7) return { label : 'Rejected', tone : 'reject' }
+            return { label : '-', tone : 'new' }
+        }
+        function trxStatusTag(row){
+            var status = trxStatus(row)
+            return '<span class="trx-tag trx-tag-' + status.tone + '">' + status.label + '</span>'
+        }
+        function trxTypeLabel(type){
+            return type == 1 ? 'Request' : type == 2 ? 'Return' : type == 3 ? 'Disposal' : type == 4 ? 'Purchase' : '-'
+        }
+        function renderTrxHeader(prefix, detail){
+            var approver = detail.approval_id == 0 || detail.approval_relation == null ? '-' : detail.approval_relation.name
+            $('#' + prefix + '_transaction_code').text(detail.request_code)
+            $('#' + prefix + '_type').text(trxTypeLabel(detail.request_type))
+            $('#' + prefix + '_status').html(trxStatusTag(detail))
+            $('#' + prefix + '_location_id').text(detail.location_relation ? detail.location_relation.name : '-')
+            $('#' + prefix + '_des_location').text(detail.des_location_relation ? detail.des_location_relation.name : '-')
+            $('#' + prefix + '_user_id').text(detail.user_relation ? detail.user_relation.name : '-')
+            $('#' + prefix + '_approval_id').text(approver)
+            $('#' + prefix + '_created_at').text(trxDateTime(detail.created_at))
+
+            var fileName = String(detail.attachment || '').split('/').pop()
+            if(fileName == ''){
+                $('#' + prefix + '_attachment').text('-')
+            }else{
+                $('#' + prefix + '_attachment').html(
+                    '<a target="_blank" rel="noopener" href="' + trxEscape(trxAssetBase + detail.attachment) + '">' + trxEscape(fileName) + '</a>'
+                )
+            }
+
+            var remark = trxPlainText(detail.remark)
+            $('#' + prefix + '_remark').text(remark == '' ? '-' : remark)
+        }
+        function renderTrxItems(tableId, list){
+            if(list == null) list = []
+            if(!Array.isArray(list)) list = [list]
+            var data = ''
+            for(var i = 0; i < list.length; i++){
+                var row = list[i]
+                var fromPurchase = !(row.request_code == null || row.request_code == undefined)
+                var name = fromPurchase && row.item_relation != null ? row.item_relation.name : row.item_name
+                var uom = fromPurchase && row.item_relation != null ? row.item_relation.uom : row.uom
+                var result = fromPurchase ? row.quantity_final : row.quantity_result
+                data += `<tr>
+                            <td class="trx-num">${i + 1}</td>
+                            <td>${trxEscape(name)}</td>
+                            <td class="text-right">${trxEscape(row.quantity)}</td>
+                            <td class="text-right">${trxEscape(row.quantity_request)}</td>
+                            <td class="text-right">${trxEscape(result)}</td>
+                            <td>${trxEscape(uom)}</td>
+                        </tr>`
+            }
+            if(data == ''){
+                data = '<tr><td colspan="6" class="trx-empty">No items</td></tr>'
+            }
+            $('#' + tableId + ' > tbody:first').html(data)
+            $('#' + tableId + '_count').text(list.length)
+        }
+        // Log transaksi sebagai stepper: satu langkah per catatan log, ditutup dengan langkah yang masih ditunggu
+        function renderTrxLog(containerId, log, detail){
+            var data = ''
+            var waiting = detail != null && detail.approval_id != 0 && detail.approval_relation != null
+                && detail.status != 7 && !(detail.status == 6 && detail.checking != 1)
+            log = log || []
+            for(var i = 0; i < log.length; i++){
+                var row = log[i]
+                var rejected = row.status == 7 || row.approval_status == 2
+                var last = i == log.length - 1
+                var note = trxPlainText(row.comment)
+                var approval = row.approval_status == 1 ? 'Approve' : row.approval_status == 2 ? 'Reject' : ''
+                var classes = 'trx-step' + (rejected ? ' is-reject' : '') + (last && !waiting ? ' is-current' : '') + (last && waiting ? ' to-pending' : '')
+                data += `<li class="${classes}">
+                            <div class="trx-step-status">${trxStatus(row).label}${approval == '' ? '' : ' <span>' + approval + '</span>'}</div>
+                            <div class="trx-step-pic">${trxEscape(row.creator_relation ? row.creator_relation.name : '-')}</div>
+                            <div class="trx-step-time">${trxDateTime(row.created_at)}</div>
+                            ${note == '' ? '' : '<div class="trx-step-note" title="' + trxEscape(note) + '">' + trxEscape(note) + '</div>'}
+                        </li>`
+            }
+            if(waiting){
+                data += `<li class="trx-step is-pending">
+                            <div class="trx-step-status">Waiting</div>
+                            <div class="trx-step-pic">${trxEscape(detail.approval_relation.name)}</div>
+                        </li>`
+            }
+            $('#' + containerId).html(data)
+        }
+        function fillTrxUpdate(response){
+            renderTrxHeader('update', response.detail)
+            renderTrxItems('update_item_table', response.log_item)
+            $('#update_transaction_id').val(response.detail.request_code)
+            $('#select_update_approval_id').val('').trigger('change')
+            $('#update_comment').val('')
+            $('#updateProgressModal .message_error').html('')
+            $('#btn_update_progress').prop('disabled', false)
+        }
+    // Transaction detail
+
     // Case Mapping Table Item 
         function mappingTableItem(response,id){
             var data =''

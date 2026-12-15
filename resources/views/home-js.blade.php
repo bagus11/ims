@@ -7,14 +7,7 @@
             return moment(value).format('YYYY-MM-DD HH:mm:ss')
         }
         function requestStatusLabel(row){
-            if(row.status == 1) return 'NEW'
-            if(row.status == 2) return 'Partialy Approve'
-            if(row.status == 3) return 'On Progress'
-            if(row.status == 4) return 'Checking'
-            if(row.status == 5) return 'Revision'
-            if(row.status == 6) return row.checking == 1 ? 'Checking' : 'DONE'
-            if(row.status == 7) return 'Reject'
-            return '-'
+            return trxStatus(row).label
         }
         function requestTypeLabel(type){
             return type == 1 ? 'Request' : type == 2 ? 'Return' : type == 3 ? 'Disposal' : '-'
@@ -99,32 +92,10 @@
                    
                     getCallback('detailTransaction',data,function(response){
                         swal.close()
-                        var fileName = response.detail.attachment.split('/')
-                        var attachment = ''
-                        if(fileName[2] == ''){
-                            attachment ='-'
-                        }else{
-                            attachment =` <a target="_blank" href="{{URL::asset('${response.detail.attachment}')}}" style="color:blue;font-size:9.5px">
-                                            <i class="far fa-file" style="color: red;font-size: 10px;"></i>
-                                            ${fileName[2]} </a>`
-                        }
-                       
-                        var status = requestStatusLabel(response.detail)
-                        var approverName = response.detail.approval_id == 0 ?' - ': response.detail.approval_relation.name
-                        $('#detail_transaction_code').html(': '+ response.detail.request_code)
-                        $('#detail_location_id').html(': '+response.detail.location_relation.name)
-                        $('#detail_des_location').html(': '+response.detail.des_location_relation.name)
-                        // $('#detail_product').html(': '+response.detail.item_relation.name)
-                        // $('#detail_quantity_request').html(': '+response.detail.quantity_request+ ' ' + response.detail.item_relation.uom)
-                        $('#detail_user_id').html(': ' + response.detail.user_relation.name)
-                        $('#detail_approval_id').html(': ' + approverName )
-                        $('#detail_status').html(': ' + status)
-                        $('#detail_attachment').empty()
-                        $('#detail_attachment').append(`: ${attachment}`)
-                        $('#detail_comment').summernote('code', response.detail.remark);
-                        mappingTableLog(response.log,response.count)
+                        renderTrxHeader('detail', response.detail)
+                        renderTrxLog('detail_log', response.log, response.detail)
                         if(response.detail.item_relation == null){
-                            mappingTableItem(response.log_item,'detail_item_table')
+                            renderTrxItems('detail_item_table', response.log_item)
                         }else{
                             var result = 0;
                            
@@ -143,7 +114,7 @@
                                'uom' : response.detail.item_relation.uom,
                            }
                            array_push.push(data)
-                           mappingTableItem(array_push,'detail_item_table')
+                           renderTrxItems('detail_item_table', array_push)
                            
                         }
                     })
@@ -156,45 +127,15 @@
                    
                     getCallback('detailPurchaseTransaction',data,function(response){
                         swal.close()
-                        var fileName = response.detail.attachment.split('/')
-                        var attachment = ''
-                        if(fileName[2] == ''){
-                            attachment ='-'
-                        }else{
-                            attachment =` <a target="_blank" href="{{URL::asset('${response.detail.attachment}')}}" style="color:blue;font-size:9.5px">
-                                            <i class="far fa-file" style="color: red;font-size: 10px;"></i>
-                                            ${fileName[2]} </a>`
-                        }
-                       
-                        var status ='';
-                        if(response.detail.status == 1){
-                            status ='NEW'
-                        }else if(response.detail.status == 2){
-                            status ='Partialy Approve'
-                        }else if( response.detail.status == 3){
-                            status ='On Progress'
-                        }else if( response.detail.status == 4){
-                            status ='DONE'
-                        }else if(response.detail.status == 5){
-                            status ='Reject'
-                        }
-                        var approverName = response.detail.approval_id == 0 ?' - ': response.detail.approval_relation.name
-                        $('#update_transaction_code').html(': '+ response.detail.request_code)
-                        $('#update_location_id').html(': '+response.detail.location_relation.name)
-                        $('#update_des_location').html(': '+response.detail.des_location_relation.name)
-                        $('#update_user_id').html(': ' + response.detail.user_relation.name)
-                        $('#update_approval_id').html(': ' + approverName )
-                        $('#update_status').html(': ' + status)
-                        $('#update_attachment').empty()
-                        $('#update_attachment').append(`: ${attachment}`)
-                        $('#update_comment').summernote('code',response.detail.remark)
-                        $('#update_transaction_id').val(response.detail.request_code)
-                        mappingTableItem(response.log_item,'update_item_table')
+                        fillTrxUpdate(response)
                     })
             })
             onChange('select_update_approval_id','update_approvalId')
             $('#btn_update_progress').on('click', function(){
                 $('#btn_update_progress').prop('disabled', true)
+                $(document).one('ajaxComplete', function(){
+                    $('#btn_update_progress').prop('disabled', false)
+                })
                 var data ={
                     'id'                    : $('#update_transaction_id').val(),
                     'update_approvalId'     : $('#update_approvalId').val(),
@@ -455,66 +396,6 @@
         }
 
 
-        function mappingTableLog(response,count){
-                var last_comment=''
-                var data =''
-                $('#ir_detail_table').DataTable().clear();
-                $('#ir_detail_table').DataTable().destroy();
-                        for(i = 0; i < response.length; i++ )
-                        {
-                            var status ='';
-                            if(response[i].status == 1){
-                                status ='NEW'
-                            }else if(response[i].status == 2){
-                                if(response[i].step == 1){
-                                    status = 'Partialy Approve'
-                                }else if(response[i].step == 2){
-                                    status = 'Partialy Approve'
-                                }else if(response[i].step == 3){
-                                    status = 'Partialy Approve'
-                                }
-                            }else if( response[i].status == 3){
-                                status ='On Progress'
-                            }else if( response[i].status == 4){
-                                status ='Checking'
-                            }else if(response[i].status == 5){
-                                status ='Revision'
-                            }else if(response[i].status == 6){
-                               if(response[i].checking == 1){
-                                    status ='Checking'
-                               }else{
-                                    status ='DONE'
-                               }
-                            }else if(response[i].status == 7){
-                                status ='Reject'
-                            }
-                            var status_approval =''
-                            if(response[i].approval_status == 1 ){
-                                status_approval = 'Approve'
-                            }else if(response[i].approval_status == 2){
-                                status_approval = 'Reject'
-                            }else{
-                                status_approval = '-'
-                            }
-                            const d = new Date(response[i].created_at)
-                            const date = d.toISOString().split('T')[0];
-                            const time = d.toTimeString().split(' ')[0];
-                            data += `<tr style="text-align: center;">
-                                        <td style="width:5%">${date} ${time}</td>
-                                        <td style="text-align:left;">${response[i].creator_relation.name}</td>
-                                        <td style="text-align:left;">${status}</td>
-                                        <td style="text-align:center;">${status_approval}</td>
-                                    </tr>
-                                `;
-                            last_comment = response[i].comment
-                        }
-                $('#ir_detail_table > tbody:first').html(data);
-                var table = $('#ir_detail_table').DataTable({
-                    scrollX  : false,
-                }).columns.adjust()
-                autoAdjustColumns(table)
-
-        }
     // Function
 
     // Top Requested Products

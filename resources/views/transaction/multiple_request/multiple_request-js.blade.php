@@ -1,49 +1,29 @@
 <script>
         getActiveItems('getLocation',null,'location_filter','Office')
         getActiveItems('getUser',null,'reqFilter','PIC')
-        var dataStart = {
-            'from' : $('#from').val(),
-            'to' : $('#to').val(),
-            'location_filter' : $('#location_filter').val(),
-            'reqFilter' : $('#reqFilter').val(),
-        }
-        getCallback('getItemRequest', dataStart, function(response){
-            swal.close()        
-            mappingTable(response.data)
-        })
-        $('#btn_filter').on('click', function(){
-            var data = {
+
+        function requestFilter(){
+            return {
                 'from' : $('#from').val(),
                 'to' : $('#to').val(),
                 'location_filter' : $('#location_filter').val(),
                 'reqFilter' : $('#reqFilter').val(),
             }
-            getCallback('getItemRequest',data,function(response){
+        }
+        function loadRequest(){
+            getCallback('getItemRequest', requestFilter(), function(response){
                 swal.close()
                 mappingTable(response.data)
-            }) 
-        })
-        $('#btn_refresh').on('click', function(){
-            getCallback('getItemRequest',dataStart,function(response){
-                swal.close()
-                mappingTable(response.data)
-            }) 
-        })
+            })
+        }
+        loadRequest()
+        $('#btn_filter').on('click', loadRequest)
+
         var array_item =[];
-        $(document).on('click', '.dropdown-menu', function (e) {
-            e.stopPropagation();
-        });
         $('#btn_add_request').on('click',function(){
             array_item = []
-            array_item.length = 0
-            if(array_item.length == 0){
-                toastr['info']('array is clear')
-            }else{
-                toastr['danger']('error, please contact ICT DEV')
-
-            }
             $('#btn_edit_array_item').prop('hidden', true)
-            $('#itemListContainer').prop('hidden',true)
+            $('#btn_add_array_item').prop('hidden', false)
             $('#select_category').prop('disabled', false)
             $('#select_location').prop('disabled', false)
             $('.message_error').html('')
@@ -57,9 +37,12 @@
             $('#location_id').val('')
             $('#quantity_request').val('')
             $('#des_location_id').val('')
+            $('.label_uom').html('')
+            $('#comment').summernote('code', '')
+            renderItemList()
             getActiveItems('getLocation',null,'select_location','Location')
             getActiveItems('getActiveCategory',null,'select_category','Category')
-            $('#addRequestModal').modal({backdrop: 'static', keyboard: false})  
+            $('#addRequestModal').modal({backdrop: 'static', keyboard: false})
         })
         onChange('select_transaction_type','transaction_id')
         onChange('select_location','location_id')
@@ -74,75 +57,62 @@
         })
         $('#select_product').on('change', function(){
             var data ={ 'id':$('#select_product').val()}
-            // var uom = $("#select_product").select2().find(":selected").data("uom");
             getCallbackNoSwal('detailProduct', data, function(response){
-                console.log(response)
                 $('#quantity_product').val(response.detail == null ? '': response.detail.quantity)
-                $('#quantity_product').prop('disabled',true)
-                $('.label_uom').html(response.detail?.uom)
+                $('.label_uom').html(response.detail == null ? '' : '(' + trxEscape(response.detail.uom) + ')')
             })
         })
         $('#quantity_request').on('change', function(){
-            var min = $("#select_product").select2().find(":selected").data("min");
-            var buffer = $("#select_product").select2().find(":selected").data("buffer");
+            var min = $("#select_product").find(":selected").data("min");
+            var buffer = $("#select_product").find(":selected").data("buffer");
             var quantity_product = $('#quantity_product').val()
             var quantity_request = $('#quantity_request').val()
             var select_transaction_type = $('#select_transaction_type').val()
             if(select_transaction_type !== 3){
                 var total =  parseInt(quantity_product) - parseInt(quantity_request) - parseInt(buffer)
             }else{
-                var total =  parseInt(quantity_product) + parseInt(quantity_request) 
+                var total =  parseInt(quantity_product) + parseInt(quantity_request)
             }
-            console.log(select_transaction_type + total + ' == ' + min + ' == ' +quantity_product + ' == ' + quantity_request)
             if(total <= min){
-                if(total <=  min){
-                    if(total < 0){
-                        if(select_transaction_type == 2){
-                            return
-                        }else{
-                            $('#quantity_request').val('')
-                            toastr['error']('quantity is not enough, please contact admin');  
-                            return false
-                        }
+                if(total < 0){
+                    if(select_transaction_type == 2){
+                        return
                     }else{
-                        toastr['warning']('quantity is low, please review your item balances');  
+                        $('#quantity_request').val('')
+                        toastr['error']('quantity is not enough, please contact admin');
+                        return false
                     }
+                }else{
+                    toastr['warning']('quantity is low, please review your item balances');
                 }
-                
             }
         })
         $('#btn_add_array_item').on('click', function(){
-                $('#btn_add_array_item').prop('disabled', true)
-                var item_name = $("#select_product").select2().find(":selected").data("name");
-                var uom = $("#select_product").select2().find(":selected").data("uom");
+                var item_name = $("#select_product").find(":selected").data("name");
+                var uom = $("#select_product").find(":selected").data("uom");
                 var quantity_product = $('#quantity_product').val()
-                $('#btn_edit_array_item').prop('hidden', true)
                 var product_id= $('#product_id').val()
                 var quantity_request= $('#quantity_request').val()
-                console.log(product_id + '==' + quantity_request)
                 if(product_id =='' || quantity_request == ''){
                     toastr['error']('item and quantity cannot be null');
-                    $('#btn_add_array_item').prop('disabled', false)
                     return false
-
-                }else{
-                    var test = array_item.some(el => el.item_name == item_name)
-                    $('#btn_add_array_item').prop('disabled', false)
-                    if(test == true){
-                        toastr['error']('item is already exist');
-                        return false
-                    }else{
-                        var post_array ={
-                            'item_name'         : item_name,
-                            'quantity_request'  : quantity_request,
-                            'product_id'        : product_id,
-                            'uom'               : uom,
-                            'current_quantity'  : quantity_product
-                        }
-                        array_item.push(post_array)
-                        mappingArrayTable(array_item)
-                    }
                 }
+                if(!(parseInt(quantity_request) > 0)){
+                    toastr['error']('quantity must be more than 0');
+                    return false
+                }
+                if(array_item.some(el => el.item_name == item_name)){
+                    toastr['error']('item is already exist');
+                    return false
+                }
+                array_item.push({
+                    'item_name'         : item_name,
+                    'quantity_request'  : quantity_request,
+                    'product_id'        : product_id,
+                    'uom'               : uom,
+                    'current_quantity'  : quantity_product
+                })
+                mappingArrayTable(array_item)
             })
          // Edit Array Table
          $('#itemListTable').on('click', '.editListItem', function(){
@@ -150,25 +120,31 @@
                 $('#btn_add_array_item').prop('hidden', true)
                 var id = $(this).data("id");
                 $('#itemArrayId').val(id)
-                $('#select_product').val(array_item[id].product_id)
-                $('#select_product').select2().trigger('change')
+                $('#select_product').val(array_item[id].product_id).trigger('change')
                 $('#quantity_request').val(array_item[id].quantity_request)
                 $('#quantity_product').val(array_item[id].current_quantity)
-               
             });
             $('#btn_edit_array_item').on('click', function(){
+                var id = $('#itemArrayId').val()
+                var item_name = $("#select_product").find(":selected").data("name");
+                var uom = $("#select_product").find(":selected").data("uom");
+                var quantity_request = $('#quantity_request').val()
+                if($('#product_id').val() == '' || !(parseInt(quantity_request) > 0)){
+                    toastr['error']('item and quantity cannot be null');
+                    return false
+                }
+                if(array_item.some((el, index) => index != id && el.item_name == item_name)){
+                    toastr['error']('item is already exist');
+                    return false
+                }
                 $('#btn_edit_array_item').prop('hidden', true)
                 $('#btn_add_array_item').prop('hidden', false)
-                var id = $('#itemArrayId').val()
-                var item_name = $("#select_product").select2().find(":selected").data("name");
-                var uom = $("#select_product").select2().find(":selected").data("uom");
                 array_item[id].item_name = item_name
                 array_item[id].uom = uom
                 array_item[id].product_id = $('#product_id').val()
-                array_item[id].quantity_request = $('#quantity_request').val()
-                array_item[id].quantity_product = $('#quantity_product').val()
+                array_item[id].quantity_request = quantity_request
+                array_item[id].current_quantity = $('#quantity_product').val()
                 mappingArrayTable(array_item)
-
             })
             // Edit Array Table
 
@@ -201,13 +177,7 @@
                                 toastr['success'](response.meta.message);
                                 $('#addRequestModal').modal('hide')
                                 array_item = []
-                                 var dataStart = {
-                                    'from' : $('#from').val(),
-                                    'to' : $('#to').val(),
-                                    'location_filter' : $('#location_filter').val(),
-                                    'reqFilter' : $('#reqFilter').val(),
-                                }
-                                getCallbackNoSwal('getItemRequest',dataStart,function(response){
+                                getCallbackNoSwal('getItemRequest',requestFilter(),function(response){
                                     mappingTable(response.data)
                                 })
                             })
@@ -216,74 +186,29 @@
                             return false;
                         }
                     }
-                
+
                 })
             $('#request_table').on('click', '.stepApproval', function(){
-                        var data = {
+                    var data = {
                         'id':$(this).data('tc') ,
                         'des':$(this).data('des') ,
                     }
-                   
                     getCallback('detailTransaction',data,function(response){
                         swal.close()
-                        var fileName = response.detail.attachment.split('/')
-                        var attachment = ''
-                        if(fileName[2] == ''){
-                            attachment ='-'
-                        }else{
-                            attachment =` <a target="_blank" href="{{URL::asset('${response.detail.attachment}')}}" style="color:blue;font-size:9.5px">
-                                            <i class="far fa-file" style="color: red;font-size: 10px;"></i>
-                                            ${fileName[2]} </a>`
-                        }
-                       
-                        var status ='';
-                        if(response.detail.status == 1){
-                            status ='NEW'
-                        }else if(response.detail.status == 2){
-                            status ='Partialy Approve'
-                        }else if( response.detail.status == 3){
-                            status ='On Progress'
-                        }else if( response.detail.status == 4){
-                            status ='DONE'
-                        }else if(response.detail.status == 5){
-                            status ='Reject'
-                        }
-                        var approverName = response.detail.approval_id == 0 ?' - ': response.detail.approval_relation.name
-                        $('#detail_transaction_code').html(': '+ response.detail.request_code)
-                        $('#detail_location_id').html(': '+response.detail.location_relation.name)
-                        $('#detail_des_location').html(': '+response.detail.des_location_relation.name)
-                        // $('#detail_product').html(': '+response.detail.item_relation.name)
-                        // $('#detail_quantity_request').html(': '+response.detail.quantity_request+ ' ' + response.detail.item_relation.uom)
-                        $('#detail_user_id').html(': ' + response.detail.user_relation.name)
-                        $('#detail_approval_id').html(': ' + approverName )
-                        $('#detail_status').html(': ' + status)
-                        $('#detail_attachment').empty()
-                        $('#detail_attachment').append(`: ${attachment}`)
-                        $('#detail_comment').summernote('code', response.detail.remark);
-                        mappingTableLog(response.log,response.count)
+                        renderTrxHeader('detail', response.detail)
+                        renderTrxLog('detail_log', response.log, response.detail)
                         if(response.detail.item_relation == null){
-                            mappingTableItem(response.detail.purchase_relation,'detail_item_table')
+                            renderTrxItems('detail_item_table', response.detail.purchase_relation)
                         }else{
-                            var result = 0;
-                           
-                           if(response.detail.request_type != 2){
-                               result = parseInt(response.detail.item_relation.quantity) - parseInt(response.detail.quantity_request)
-                           }else{
-                               result = parseInt(response.detail.item_relation.quantity) + parseInt(response.detail.quantity_request)
-                           }
-                          
-                           var array_push =[]
-                           var data ={
+                           renderTrxItems('detail_item_table', [{
                                'item_name' : response.detail.item_relation.name,
                                'quantity' : response.detail.purchase_relation.quantity,
                                'quantity_request' : response.detail.purchase_relation.quantity_request,
                                'quantity_result' : response.detail.purchase_relation.quantity_final,
                                'uom' : response.detail.item_relation.uom,
-                           }
-                           array_push.push(data)
-                           mappingTableItem(array_push,'detail_item_table')
-                           
+                           }])
                         }
+                        $('#detailTransacrionModal').modal('show')
                     })
             })
             $('#request_table').on('click','.updateProgress', function(){
@@ -291,48 +216,19 @@
                         'id':$(this).data('tc') ,
                         'des':$(this).data('des') ,
                     }
-                   
                     getCallback('detailPurchaseTransaction',data,function(response){
                         swal.close()
-                        var fileName = response.detail.attachment.split('/')
-                        var attachment = ''
-                        if(fileName[2] == ''){
-                            attachment ='-'
-                        }else{
-                            attachment =` <a target="_blank" href="{{URL::asset('${response.detail.attachment}')}}" style="color:blue;font-size:9.5px">
-                                            <i class="far fa-file" style="color: red;font-size: 10px;"></i>
-                                            ${fileName[2]} </a>`
-                        }
-                       
-                        var status ='';
-                        if(response.detail.status == 1){
-                            status ='NEW'
-                        }else if(response.detail.status == 2){
-                            status ='Partialy Approve'
-                        }else if( response.detail.status == 3){
-                            status ='On Progress'
-                        }else if( response.detail.status == 4){
-                            status ='DONE'
-                        }else if(response.detail.status == 5){
-                            status ='Reject'
-                        }
-                        var approverName = response.detail.approval_id == 0 ?' - ': response.detail.approval_relation.name
-                        $('#update_transaction_code').html(': '+ response.detail.request_code)
-                        $('#update_location_id').html(': '+response.detail.location_relation.name)
-                        $('#update_des_location').html(': '+response.detail.des_location_relation.name)
-                        $('#update_user_id').html(': ' + response.detail.user_relation.name)
-                        $('#update_approval_id').html(': ' + approverName )
-                        $('#update_status').html(': ' + status)
-                        $('#update_attachment').empty()
-                        $('#update_attachment').append(`: ${attachment}`)
-                        $('#update_comment').summernote('code',response.detail.remark)
-                        $('#update_transaction_id').val(response.detail.request_code)
-                        mappingTableItem(response.log_item,'update_item_table')
+                        fillTrxUpdate(response)
+                        $('#updateProgressModal').modal('show')
                     })
             })
             onChange('select_update_approval_id','update_approvalId')
             $('#btn_update_progress').on('click', function(){
                 $('#btn_update_progress').prop('disabled', true)
+                // tombol dibuka lagi begitu request selesai, termasuk saat validasi gagal
+                $(document).one('ajaxComplete', function(){
+                    $('#btn_update_progress').prop('disabled', false)
+                })
                 var data ={
                     'id'                    : $('#update_transaction_id').val(),
                     'update_approvalId'     : $('#update_approvalId').val(),
@@ -343,16 +239,9 @@
                     $('.message_error').html('')
                     toastr['success'](response.meta.message);
                     $('#updateProgressModal').modal('hide')
-                     var dataStart = {
-                        'from' : $('#from').val(),
-                        'to' : $('#to').val(),
-                        'location_filter' : $('#location_filter').val(),
-                        'reqFilter' : $('#reqFilter').val(),
-                    }
-                    getCallbackNoSwal('getItemRequest',dataStart,function(response){
+                    getCallbackNoSwal('getItemRequest',requestFilter(),function(response){
                         mappingTable(response.data)
                     })
-                    $('#btn_update_progress').prop('disabled', false)
                 })
             })
     // Function
@@ -360,194 +249,84 @@
             var data =''
                 $('#request_table').DataTable().clear();
                 $('#request_table').DataTable().destroy();
+                        var authId = $('#authId').val()
                         for(i = 0; i < response.length; i++ )
                         {
-                            var status ='';
-                            if(response[i].status == 1){
-                                status ='NEW'
-                            }else if(response[i].status == 2){
-                                if(response[i].step == 1){
-                                    status = 'Partialy Approve'
-                                }else if(response[i].step == 2){
-                                    status = 'Partialy Approve'
-                                }else if(response[i].step == 3){
-                                    status = 'Partialy Approve'
-                                }
-                            }else if( response[i].status == 3){
-                                status ='On Progress'
-                            }else if( response[i].status == 4){
-                                status ='Checking'
-                            }else if(response[i].status == 5){
-                                status ='Revision'
-                            }else if(response[i].status == 6){
-                               if(response[i].checking == 1){
-                                    status ='Checking'
-                               }else{
-                                    status ='DONE'
-                               }
-                            }else if(response[i].status == 7){
-                                status ='Reject'
-                            }
-                            var buttonChecking = ''
-                            if(response[i].status == 3 || response[i].status == 5){
-                                var authId = $('#authId').val()
-                                if(response[i].approval_id == authId){
-                                    buttonChecking = `
-                                                <button title="Update Progress" class="updateProgress btn btn-sm btn-warning rounded" data-tc="${response[i].request_code}"   data-des="${response[i].des_location_id}" data-toggle="modal" data-target="#updateProgressModal">
-                                                    <i class="fas fa-solid fa-edit"></i>
-                                                </button>
-                                    `;
-                                }
-                            }
-                            buttonReport = `
-                            <button title="Export PDF" class="export btn btn-sm btn-success rounded" data-tc="${response[i].request_code}"   data-des="${response[i].des_location_id}">
-                                                <i class="fas fa-solid fa-file"></i>
-                                            </button>
-                                `;
-                                if(response[i].request_type != 4){
-                                        const d = new Date(response[i].created_at);
-                                        const date = d.toISOString().split('T')[0];
-                                        const time = d.toTimeString().split(' ')[0];
-                                        var dateTime = date + ' ' + time
+                            if(response[i].request_type == 4) continue
 
-                                    data += `<tr style="text-align: center;">
-                                          
-                                            <td style="text-align:center;">${dateTime}</td>
-                                            <td style="text-align:center;">${response[i].request_code}</td>
-                                            <td style="text-align:left;">${response[i].user_relation.name}</td>
-                                            <td style="text-align:left;">${response[i].location_relation.name}</td>
-                                            <td style="text-align:center;">${status}</td>
-                                            <td style="">
-                                                    <button title="Detail" class="stepApproval btn btn-sm btn-info rounded" data-tc="${response[i].request_code}"   data-des="${response[i].des_location_id}" data-toggle="modal" data-target="#detailTransacrionModal">
-                                                        <i class="fas fa-solid fa-user"></i>
-                                                    </button>
-                                                    @can('get-only_staff-item_request')
-                                                        ${buttonChecking}
-                                                    @endcan
-                                                    ${buttonReport}
-                                            </td>
-                                        </tr>
-                                        `;
-                                }
+                            var buttonChecking = ''
+                            if((response[i].status == 3 || response[i].status == 5) && response[i].approval_id == authId){
+                                buttonChecking = `
+                                    <button type="button" class="updateProgress btn btn-sm trx-btn-primary" data-tc="${trxEscape(response[i].request_code)}" data-des="${trxEscape(response[i].des_location_id)}">
+                                        Finalize
+                                    </button>
+                                `;
+                            }
+                            data += `<tr>
+                                        <td>${trxDateTime(response[i].created_at, 'YYYY-MM-DD HH:mm:ss')}</td>
+                                        <td>${trxEscape(response[i].request_code)}</td>
+                                        <td>${trxTypeLabel(response[i].request_type)}</td>
+                                        <td>${trxEscape(response[i].user_relation ? response[i].user_relation.name : '-')}</td>
+                                        <td>${trxEscape(response[i].location_relation ? response[i].location_relation.name : '-')}</td>
+                                        <td>${trxStatusTag(response[i])}</td>
+                                        <td class="text-right">
+                                            @can('get-only_staff-item_request')
+                                                ${buttonChecking}
+                                            @endcan
+                                            <button type="button" class="stepApproval btn btn-sm btn-outline-secondary" data-tc="${trxEscape(response[i].request_code)}" data-des="${trxEscape(response[i].des_location_id)}">
+                                                Detail
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    `;
                         }
                 $('#request_table > tbody:first').html(data);
-                $('#request_table').DataTable({
+                var table = $('#request_table').DataTable({
                     scrollX  : true,
+                    ordering : true,
+                    order: [[0, 'desc']],
+                    pageLength: 25,
+                    columnDefs: [{ targets: -1, orderable: false }],
                     language: {
-                    'paginate': {
-                    'previous': '<span class="prev-icon"><i class="fa-solid fa-arrow-left"></i></span>',
-                    'next': '<span class="next-icon"><i class="fa-solid fa-arrow-right"></i></span>'
+                        'paginate': {
+                            'previous': '<span class="prev-icon"><i class="fa-solid fa-arrow-left"></i></span>',
+                            'next': '<span class="next-icon"><i class="fa-solid fa-arrow-right"></i></span>'
+                        }
                     }
-                },
-                    ordering : true
-                }).columns.adjust()
+                })
+                autoAdjustColumns(table)
+        }
+        function renderItemList(){
+            var data =''
+            for(i = 0; i < array_item.length; i++ )
+            {
+                data += `<tr>
+                            <td class="trx-num">${i + 1}</td>
+                            <td>${trxEscape(array_item[i].item_name)}</td>
+                            <td class="text-right">${trxEscape(array_item[i].current_quantity)}</td>
+                            <td class="text-right">${trxEscape(array_item[i].quantity_request)}</td>
+                            <td>${trxEscape(array_item[i].uom)}</td>
+                            <td class="text-right">
+                                <button type="button" class="btn btn-link editListItem" data-id="${i}">Edit</button>
+                                <button type="button" class="btn btn-link deleteListItem" data-id="${i}">Remove</button>
+                            </td>
+                        </tr>
+                        `;
+            }
+            if(data == ''){
+                data = '<tr><td colspan="6" class="trx-empty">No items</td></tr>'
+            }
+            $('#itemListTable > tbody:first').html(data);
+            $('#itemListCount').text(array_item.length)
         }
         function mappingArrayTable(response){
-            var data =''
-                $('#itemListTable').DataTable().clear();
-                $('#itemListTable').DataTable().destroy();
-                        for(i = 0; i < response.length; i++ )
-                        {
-                           
-                            data += `<tr style="text-align: center;">
-                                  
-                                    <td style="text-align:center;">${i + 1}</td>
-                                    <td style="text-align:left;width:50%">${response[i].item_name}</td>
-                                    <td style="text-align:center;">${response[i].current_quantity}</td>
-                                    <td style="text-align:center;">${response[i].quantity_request}</td>
-                                    <td style="text-align:center;">${response[i].uom}</td>
-                                    <td style ="text-align:center">
-                                        <button class="btn btn-sm btn-info editListItem" data-id ="${i}">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                        <button class="btn btn-sm btn-danger deleteListItem" data-id ="${i}">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                     
-                                    </td>
-                                </tr>
-                                `;
-                        }
-                $('#itemListTable > tbody:first').html(data);
-                $('#itemListTable').DataTable({
-                    scrollX  : false,
-                    language: {
-                    'paginate': {
-                    'previous': '<span class="prev-icon"><i class="fa-solid fa-arrow-left"></i></span>',
-                    'next': '<span class="next-icon"><i class="fa-solid fa-arrow-right"></i></span>'
-                    }
-                },
-                    ordering : false
-                }).columns.adjust()
-              
+                renderItemList()
                 $('#quantity_product').val('')
                 $('#quantity_request').val('')
-                $('#select_product').val('')
-                $('#select_product').select2().trigger('change')
-                $('#select_category').prop('disabled', true)
-                $('#select_location').prop('disabled', true)
-                $('#itemListContainer').prop('hidden',false)
+                $('#select_product').val('').trigger('change')
+                // kategori dan lokasi dikunci selama masih ada item di daftar
+                $('#select_category').prop('disabled', response.length > 0)
+                $('#select_location').prop('disabled', response.length > 0)
         }
-        function mappingTableLog(response,count){
-                var last_comment=''
-                var data =''
-                $('#ir_detail_table').DataTable().clear();
-                $('#ir_detail_table').DataTable().destroy();
-                        for(i = 0; i < response.length; i++ )
-                        {
-                            var status ='';
-                            if(response[i].status == 1){
-                                status ='NEW'
-                            }else if(response[i].status == 2){
-                                if(response[i].step == 1){
-                                    status = 'Partialy Approve'
-                                }else if(response[i].step == 2){
-                                    status = 'Partialy Approve'
-                                }else if(response[i].step == 3){
-                                    status = 'Partialy Approve'
-                                }
-                            }else if( response[i].status == 3){
-                                status ='On Progress'
-                            }else if( response[i].status == 4){
-                                status ='Checking'
-                            }else if(response[i].status == 5){
-                                status ='Revision'
-                            }else if(response[i].status == 6){
-                               if(response[i].checking == 1){
-                                    status ='Checking'
-                               }else{
-                                    status ='DONE'
-                               }
-                            }else if(response[i].status == 7){
-                                status ='Reject'
-                            }
-                            var status_approval =''
-                            if(response[i].approval_status == 1 ){
-                                status_approval = 'Approve'
-                            }else if(response[i].approval_status == 2){
-                                status_approval = 'Reject'
-                            }else{
-                                status_approval = '-'
-                            }
-                            const d = new Date(response[i].created_at)
-                            const date = d.toISOString().split('T')[0];
-                            const time = d.toTimeString().split(' ')[0];
-                            data += `<tr style="text-align: center;">
-                                        <td style="width:5%">${date} ${time}</td>
-                                        <td style="text-align:left;">${response[i].creator_relation.name}</td>
-                                        <td style="text-align:left;">${status}</td>
-                                        <td style="text-align:center;">${status_approval}</td>
-                                    </tr>
-                                `;
-                            last_comment = response[i].comment
-                        }
-                $('#ir_detail_table > tbody:first').html(data);
-                var table = $('#ir_detail_table').DataTable({
-                    scrollX  : false,
-                }).columns.adjust()
-                autoAdjustColumns(table)
-               
-        }
-
     // Function
 </script>

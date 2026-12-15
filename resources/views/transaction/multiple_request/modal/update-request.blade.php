@@ -1,131 +1,92 @@
-<div class="modal fade" id="updateProgressModal">
-    <div class="modal-dialog modal-lg">
+<div class="modal fade trx-modal" id="updateProgressModal" tabindex="-1" aria-labelledby="update_transaction_code" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
-            <div class="modal-header bg-core">
-                Detail Transaction
+            <div class="modal-header">
+                <div class="trx-head">
+                    <h5 class="modal-title" id="update_transaction_code"></h5>
+                    <span id="update_status"></span>
+                </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            
-                <div class="modal-body">
-                    <div class="container">
-                        <fieldset class="scheduler-border">
-                            <legend class="scheduler-border"> General Transaction</legend>
-                            <div class="container">
-                                <div class="row">
-                                    <div class="col-md-3 mt-2">
-                                        <span style="font-size:11px">Transaction Code</span>
-                                    </div>
-                                    <div class="col-md-3 mt-2">
-                                        <input type="hidden" id="update_transaction_id">
-                                        <span style="font-size:11px" id="update_transaction_code"></span>
-                                    </div>
-        
-                                    <div class="col-md-3 mt-2">
-                                        <span style="font-size:11px">Source Location</span>
-                                    </div>
-                                    <div class="col-md-3 mt-2">
-                                        <span style="font-size:11px" id="update_location_id"></span>
-                                    </div>
-                                    <div class="col-md-3 mt-2">
-                                        <span style="font-size:11px">Destination Location</span>
-                                    </div>
-                                    <div class="col-md-3 mt-2">
-                                        <span style="font-size:11px" id="update_des_location"></span>
-                                    </div>
-                                    <div class="col-md-3 mt-2">
-                                        <span style="font-size:11px">Attachment</span>
-                                    </div>
-                                    <div class="col-md-3 mt-2">
-                                       <div id="update_attachment"></div>
-                                    </div>
-                                    <div class="col-md-3 mt-2">
-                                        <span style="font-size:11px">PIC</span>
-                                    </div>
-                                    <div class="col-md-9 mt-2">
-                                        <span style="font-size:11px" id="update_user_id"></span>
-                                    </div>
-                                    <div class="col-md-3 mt-2">
-                                        <span style="font-size:11px">Current Approval</span>
-                                    </div>
-                                    <div class="col-md-9 mt-2">
-                                        <span style="font-size:11px" id="update_approval_id"></span>
-                                    </div>
-                                    <div class="col-md-3 mt-2">
-                                        <span style="font-size:11px">Status</span>
-                                    </div>
-                                    <div class="col-md-9 mt-2">
-                                        <span style="font-size:11px" id="update_status"></span>
-                                    </div>
-                                    <div class="col-md-3 mt-2">
-                                        <span style="font-size:11px">Additional Info</span>
-                                    </div>
-                                    <div class="col-md-9 mt-2">
-                                        <textarea name="update_comment" class="form-control" disabled id="update_comment"></textarea>
-                                    </div>
-                                </div>
-                              
-                            </div>
-                        </fieldset>
-                        <fieldset class="scheduler-border">
-                            <legend class="scheduler-border"> Detail Item </legend>
-                            <div class="row justify-content-center">
-                                <div class="col-md-11">
-                                    <table class="datatable-bordered nowrap display" id="update_item_table">
-                                        <thead>
-                                            <tr>
-                                                <th rowspan="2"  style="text-align: center">No</th>
-                                                <th rowspan="2"  style="text-align: center">Item Name</th>
-                                                <th colspan="3"  style="text-align: center">Quantity</th>
-                                                <th rowspan="2"  style="text-align: center">UOM</th>
-                                            </tr>
-                                            <tr>
-                                                <th>Current</th>
-                                                <th>Request</th>
-                                                <th>Result</th>
-                                            </tr>
-                                        </thead>
-                                    </table>
-                                </div>
-                            </div>
+            <div class="modal-body">
+                <input type="hidden" id="update_transaction_id">
+                <dl class="trx-meta">
+                    <div>
+                        <dt>Type</dt>
+                        <dd id="update_type"></dd>
+                    </div>
+                    <div>
+                        <dt>Created</dt>
+                        <dd id="update_created_at"></dd>
+                    </div>
+                    <div>
+                        <dt>PIC</dt>
+                        <dd id="update_user_id"></dd>
+                    </div>
+                    <div>
+                        <dt>Source Location</dt>
+                        <dd id="update_location_id"></dd>
+                    </div>
+                    <div>
+                        <dt>Destination Location</dt>
+                        <dd id="update_des_location"></dd>
+                    </div>
+                    <div>
+                        <dt>Current Approval</dt>
+                        <dd id="update_approval_id"></dd>
+                    </div>
+                    <div>
+                        <dt>Attachment</dt>
+                        <dd id="update_attachment"></dd>
+                    </div>
+                    <div class="trx-meta-wide">
+                        <dt>Remark</dt>
+                        <dd class="trx-remark" id="update_remark"></dd>
+                    </div>
+                </dl>
 
-                        </fieldset>
-                        <fieldset class="scheduler-border">
-                            <legend class="scheduler-border"> Approval Transaction</legend>
-                            <div class="row">
-                                <div class="col-md-3 mt-2">
-                                    <span style="font-size:11px">Approval</span>
-                                </div>
-                                <div class="col-md-4 mt-2">
-                                    <select name="select_update_approval_id" class="form-select" style="font-size:11px;padding:5px;width:100%" id="select_update_approval_id">
-                                        <option value="">Choose Approval</option>
-                                        <option value="6">Done</option>
-                                        <option value="7">Reject</option>
-                                    </select>
-                                    <input type="hidden" id="update_approvalId">
-                                    <span  style="color:red;font-size:9px" class="message_error text-red block update_approvalId_error"></span>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-3 mt-2">
-                                    <span style="font-size:11px">Remark</span>
-                                </div>
-                                <div class="col-md-9 mt-2">
-                                    <textarea name="update_comment" class="summernote" id="update_comment" cols="30" rows="10"></textarea>
-                                    <span  style="color:red;font-size:9px" class="message_error text-red block update_comment_error"></span>
-                                </div>
-                            </div>
-                        </fieldset>
+                <div class="trx-section">Items <span id="update_item_table_count"></span></div>
+                <div class="table-responsive">
+                    <table class="table table-sm trx-table" id="update_item_table">
+                        <thead>
+                            <tr>
+                                <th class="trx-num">No</th>
+                                <th>Item</th>
+                                <th class="text-right">Current</th>
+                                <th class="text-right">Request</th>
+                                <th class="text-right">Result</th>
+                                <th>UOM</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="trx-section">Finalize</div>
+                <div class="trx-form-row mt-3">
+                    <div>
+                        <label for="select_update_approval_id">Decision</label>
+                        <select name="select_update_approval_id" class="form-control form-control-sm" id="select_update_approval_id">
+                            <option value="">Choose Decision</option>
+                            <option value="6">Done</option>
+                            <option value="7">Reject</option>
+                        </select>
+                        <input type="hidden" id="update_approvalId">
+                        <span class="message_error update_approvalId_error"></span>
+                    </div>
+                    <div class="trx-form-row-wide">
+                        <label for="update_comment">Remark</label>
+                        <textarea name="update_comment" class="form-control form-control-sm" id="update_comment" rows="3"></textarea>
+                        <span class="message_error update_comment_error"></span>
                     </div>
                 </div>
-                <div class="modal-footer justify-content-end">
-                   <button class="btn btn-success" id="btn_update_progress">
-                    <i class="fas fa-check"></i>
-                   </button>
-                </div>
-           
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-sm trx-btn-primary" id="btn_update_progress">Save</button>
+            </div>
         </div>
     </div>
 </div>
-

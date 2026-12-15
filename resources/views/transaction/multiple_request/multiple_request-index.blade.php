@@ -1,86 +1,59 @@
 @extends('layouts.admin')
-@section('title', 'Item Request')
+@section('title', 'Multiple Request')
 @section('content')
 <div class="pl-2 pr-2">
     <div class="row">
             <div class="col-md-12">
                 <div class="card card-radius">
-                    <div class="card-header bg-core ">
-                       <span style="font-size: 13px">Transaction List</span>
-                      <div class="card-tools">
-                        <div class="btn-group" style="float:right">
-                                <button type="button" class="btn btn-sm btn-tool dropdown-toggle" style="margin-top:3px" data-toggle="dropdown">
-                                    <i style="color: white" class="fa-solid fa-filter"></i>
-                                </button>
-                           
-                                <div class="dropdown-menu dropdown-menu-right" id="filter" role="menu" style="width:250px !important;">
-                                    <div class="container">
-                                        <div class="row">
-                                            <div class="col-md-6 mt-2">
-                                               <p>From</p>
-                                                <input type="date" style="font-size: 10px !important" id="from" class="form-control" value="{{date("Y-m-d", strtotime( date( "Y-m-d", strtotime( date("Y-m-d") ) ) . "-1 month" ) )}}">
-                                            </div>
-                                            <div class="col-md-6 mt-2">
-                                                <p>To</p>
-                                                <input type="date" style="font-size: 10px !important" class="form-control" id="to" value="{{date('Y-m-d')}}">
-                                            </div>
-                                        </div>
-                                        <div class="mt-2">
-                                            <div class="row">
-                                                <div class="col-3 mt-2">
-                                                    <p>Office</p>
-                                                </div>
-                                                <div class="col-9">
-                                                    <select name="location_filter" id="location_filter" class="select2" style="width:100%;margin-top:-10px">
-                                                        <option value=""> * - All Office</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="mt-2">
-                                            <div class="row">
-                                                <div class="col-3 mt-2">
-                                                    <p>PIC</p>
-                                                </div>
-                                                <div class="col-9">
-                                                    <select class="select2" id="reqFilter" style="width:100%;margin-top:-10px">
-                                                        <option value="">Choose Location First</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="mt-2 mb-2">
-                                            <button style="color: white;font-size:9px" class="btn btn-info btn-block"style="font-size: 10px"  id="btn_filter">
-                                                <i class="fa-solid fa-filter"></i> Filter
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        <button class="btn btn-primary btn-sm" id="btn_refresh" type="button" >
-                            <i class="fas fa-refresh"></i>
-                        </button>
-                        <button class="btn btn-success btn-sm" id="btn_add_request" data-toggle="modal" type="button" data-target="#addRequestModal">
-                            <i class="fas fa-plus"></i>
-                        </button>
-                       
-                      </div>
+                    <div class="card-header bg-core">
+                        Multiple Request
                     </div>
                     <div class="card-body">
-                        <table class="datatable-bordered nowrap display" id="request_table">
+                        <div class="trx-toolbar">
+                            <div class="trx-field">
+                                <label for="from">From</label>
+                                <input type="date" id="from" class="form-control form-control-sm" value="{{ date('Y-m-d', strtotime('-1 month')) }}">
+                            </div>
+                            <div class="trx-field">
+                                <label for="to">To</label>
+                                <input type="date" id="to" class="form-control form-control-sm" value="{{ date('Y-m-d') }}">
+                            </div>
+                            <div class="trx-field trx-field-select">
+                                <label for="location_filter">Office</label>
+                                <select name="location_filter" id="location_filter" class="select2">
+                                    <option value="">All Offices</option>
+                                </select>
+                            </div>
+                            <div class="trx-field trx-field-select">
+                                <label for="reqFilter">PIC</label>
+                                <select class="select2" id="reqFilter">
+                                    <option value="">All PIC</option>
+                                </select>
+                            </div>
+                            <div class="trx-toolbar-actions">
+                                <button type="button" class="btn btn-sm btn-info" id="btn_filter">
+                                    <i class="fa-solid fa-filter"></i> Filter
+                                </button>
+                                <button type="button" class="btn btn-sm trx-btn-primary" id="btn_add_request">
+                                    <i class="fas fa-plus"></i> New Request
+                                </button>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-hover nowrap trx-list" id="request_table">
                             <thead>
                                 <tr>
-                                    <th  style="text-align: center">Created at</th>
-                                    <th  style="text-align: center">Request Code</th>
-                                    <th  style="text-align: center">PIC</th>
-                                    <th  style="text-align: center">Location</th>
-                                    <th  style="text-align: center">Status</th>
-                                    <th  style="text-align: center">Action</th>
+                                    <th>Created</th>
+                                    <th>Request Code</th>
+                                    <th>Type</th>
+                                    <th>PIC</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Action</th>
                                 </tr>
                             </thead>
+                            <tbody></tbody>
                         </table>
                     </div>
-                    <div class="card-footer"></div>
                 </div>
             </div>
     </div>
@@ -90,5 +63,37 @@
 @include('transaction.multiple_request.modal.detail-request')
 @include('transaction.multiple_request.modal.update-request')
 @push('custom-js')
+<style>
+    .trx-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+    .trx-field label {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 9px;
+        font-weight: 600;
+        color: #6c757d;
+    }
+    .trx-field input { width: 140px; font-size: 10px; height: 35px; }
+    .trx-field-select { width: 190px; }
+    .trx-toolbar-actions { display: flex; gap: 6px; margin-left: auto; }
+    .trx-toolbar-actions .btn { font-size: 10px; height: 35px; }
+    .table.trx-list thead th {
+        font-size: 9px;
+        vertical-align: middle;
+        border-bottom-width: 1px;
+        background-color: #f8f9fa;
+    }
+    .table.trx-list td { font-size: 9px; vertical-align: middle; }
+    .trx-list .btn { padding: 2px 10px; font-size: 9px; }
+    @media (max-width: 767.98px) {
+        .trx-field, .trx-field-select, .trx-field input { width: 100%; }
+        .trx-toolbar-actions { margin-left: 0; }
+    }
+</style>
 @include('transaction.multiple_request.multiple_request-js')
 @endpush
