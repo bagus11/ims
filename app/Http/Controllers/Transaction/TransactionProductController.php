@@ -10,6 +10,8 @@ use App\Models\Transaction\HistoryProduct_model;
 use App\Models\Transaction\ItemRequestDetail;
 use App\Models\Transaction\ItemRequestModel;
 use App\Models\Transaction\PurchaseModel;
+use App\Models\MasterLocation;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Mockery\Undefined;
@@ -167,6 +169,72 @@ class TransactionProductController extends Controller
         $data = $query->get();
         return response()->json([
             'data' => $data
+        ]);
+    }
+    function getTopRequestedProduct(Request $request) {
+        $request->validate([
+            'mode'        => 'nullable|in:weekly,monthly,custom',
+            'from'        => 'required_if:mode,custom|nullable|date_format:Y-m-d',
+            'to'          => 'required_if:mode,custom|nullable|date_format:Y-m-d|after_or_equal:from',
+            'location_id' => 'nullable|integer',
+        ]);
+        $mode = $request->mode ?: 'monthly';
+        if ($mode == 'custom') {
+            $from = Carbon::createFromFormat('Y-m-d', $request->from)->startOfDay();
+            $to   = Carbon::createFromFormat('Y-m-d', $request->to)->startOfDay();
+        } else {
+            $to   = Carbon::today();
+            $from = Carbon::today()->subDays($mode == 'weekly' ? 6 : 29);
+        }
+
+        // Satu baris per (transaksi, produk): history bisa berisi baris ganda untuk transaksi yang sama.
+        $lines = DB::table('history_product_model as h')
+            ->join('item_request_model as r', 'r.request_code', '=', 'h.request_code')
+            ->where('r.request_type', 1)
+            ->where('h.created_at', '>=', $from->toDateTimeString())
+            ->where('h.created_at', '<', $to->copy()->addDay()->toDateTimeString())
+            ->groupBy('h.product_code', 'h.request_code')
+            ->select('h.product_code', 'h.request_code', DB::raw('MAX(h.quantity_request) as quantity_request'));
+
+        $user  = auth()->user();
+        $query = DB::table('product_model as p')
+            ->joinSub($lines, 'l', 'l.product_code', '=', 'p.product_code');
+        if ($user->hasPermissionTo('get-only_gm-master_product')) {
+            if ($request->filled('location_id')) {
+                $query->where('p.location_id', $request->location_id);
+            }
+        } else {
+            $query->where('p.department_id', $user->departement)
+                  ->where('p.location_id', $user->kode_kantor);
+        }
+        $data = $query
+            ->groupBy('p.id', 'p.product_code', 'p.name', 'p.uom', 'p.location_id')
+            ->select(
+                'p.product_code',
+                'p.name',
+                'p.uom',
+                'p.location_id',
+                DB::raw('COUNT(*) as transactions'),
+                DB::raw('SUM(l.quantity_request) as quantity')
+            )
+            ->orderByDesc('transactions')
+            ->orderByDesc('quantity')
+            ->orderBy('p.name')
+            ->limit(10)
+            ->get();
+
+        $locations = MasterLocation::whereIn('id', $data->pluck('location_id')->unique()->values())
+            ->pluck('name', 'id');
+        foreach ($data as $row) {
+            $row->location     = $locations[$row->location_id] ?? '-';
+            $row->transactions = (int) $row->transactions;
+            $row->quantity     = (int) $row->quantity;
+        }
+
+        return response()->json([
+            'data' => $data,
+            'from' => $from->toDateString(),
+            'to'   => $to->toDateString(),
         ]);
     }
     function getPICReq(Request $request) {

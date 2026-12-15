@@ -591,7 +591,130 @@
                     scrollX  : false,
                 }).columns.adjust()
                 autoAdjustColumns(table)
-               
+
         }
     // Function
+
+    // Top Requested Products
+        var topProductChart = null
+        var topProductMode = 'monthly'
+        var topProductHasLocation = $('#top_product_location').length > 0
+
+        function topProductEscape(text){
+            return $('<div>').text(text == null ? '' : text).html()
+        }
+        function topProductDate(value){
+            var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+            var part = value.split('-')
+            return parseInt(part[2]) + ' ' + months[parseInt(part[1]) - 1] + ' ' + part[0]
+        }
+        function loadTopProduct(){
+            var data = {
+                'mode'        : topProductMode,
+                'location_id' : topProductHasLocation ? $('#top_product_location').val() : '',
+            }
+            if(topProductMode == 'custom'){
+                data.from = $('#top_product_from').val()
+                data.to   = $('#top_product_to').val()
+                if(data.from == '' || data.to == '' || data.from > data.to){
+                    return
+                }
+            }
+            getCallbackNoSwal('getTopRequestedProduct', data, function(response){
+                $('#top_product_range').text(topProductDate(response.from) + ' - ' + topProductDate(response.to))
+                mappingTopProduct(response.data)
+            })
+        }
+        function mappingTopProduct(response){
+            var rows = ''
+            var colspan = topProductHasLocation ? 5 : 4
+            for(var i = 0; i < response.length; i++){
+                rows += `<tr>
+                            <td style="text-align:center">${i + 1}</td>
+                            <td>${topProductEscape(response[i].name)}</td>
+                            ${topProductHasLocation ? `<td>${topProductEscape(response[i].location)}</td>` : ''}
+                            <td style="text-align:right">${response[i].transactions}</td>
+                            <td style="text-align:right">${response[i].quantity} ${topProductEscape(response[i].uom)}</td>
+                        </tr>`
+            }
+            if(response.length == 0){
+                rows = `<tr><td colspan="${colspan}" style="text-align:center">No data</td></tr>`
+            }
+            $('#top_product_table > tbody:first').html(rows)
+
+            if(topProductChart){
+                topProductChart.destroy()
+                topProductChart = null
+            }
+            $('#top_product_chart_wrap').prop('hidden', response.length == 0)
+            if(response.length == 0){
+                return
+            }
+            topProductChart = new Chart(document.getElementById('top_product_chart'), {
+                type: 'horizontalBar',
+                data: {
+                    labels: response.map(function(row){
+                        return row.name.length > 30 ? row.name.substring(0, 29) + '…' : row.name
+                    }),
+                    datasets: [{
+                        data: response.map(function(row){ return row.transactions }),
+                        backgroundColor: '#6B92A4',
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    legend: { display: false },
+                    layout: { padding: { right: 28 } },
+                    tooltips: {
+                        callbacks: {
+                            title: function(items){ return response[items[0].index].name },
+                            label: function(item){
+                                var row = response[item.index]
+                                return row.transactions + ' transactions, ' + row.quantity + ' ' + (row.uom || '')
+                            }
+                        }
+                    },
+                    scales: {
+                        xAxes: [{
+                            ticks: { beginAtZero: true, precision: 0, stepSize: Math.max(1, Math.ceil(response[0].transactions / 8)), fontSize: 10 },
+                            gridLines: { color: '#eee' }
+                        }],
+                        yAxes: [{
+                            barPercentage: 0.7,
+                            ticks: { fontSize: 10 },
+                            gridLines: { display: false }
+                        }]
+                    },
+                    plugins: {
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'right',
+                            color: '#333',
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            })
+        }
+
+        $('#top_product_mode').on('click', 'button', function(){
+            topProductMode = $(this).data('mode')
+            $('#top_product_mode button').removeClass('active')
+            $(this).addClass('active')
+            $('#top_product_custom').prop('hidden', topProductMode != 'custom')
+            loadTopProduct()
+        })
+        $('#top_product_from, #top_product_to').on('change', loadTopProduct)
+        if(topProductHasLocation){
+            getCallbackNoSwal('getLocation', null, function(response){
+                var options = '<option value="">All Locations</option>'
+                $.each(response.data, function(i, row){
+                    options += `<option value="${row.id}">${topProductEscape(row.name)}</option>`
+                })
+                $('#top_product_location').html(options)
+            })
+            $('#top_product_location').on('change', loadTopProduct)
+        }
+        loadTopProduct()
+    // Top Requested Products
 </script>
