@@ -94,24 +94,3 @@
         </div>
     </div>
 </div>
-<style>
-    .trx-remark-editor .note-editor { margin-bottom: 0; }
-    .trx-remark-editor .note-editable { height: 110px !important; font-size: 11px; }
-    .trx-item-entry {
-        display: grid;
-        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr) 90px 90px auto;
-        align-items: start;
-        gap: 10px;
-        margin: 12px 0 14px;
-    }
-    .trx-item-entry .form-control { height: 35px; }
-    .trx-item-add { padding-top: 16px; }
-    .trx-item-add .btn { height: 35px; font-size: 10px; white-space: nowrap; }
-    .trx-table .btn-link { padding: 0 4px; font-size: 10px; color: #34505d; }
-    .trx-table .btn-link.deleteListItem { color: #c0392b; }
-    @media (max-width: 767.98px) {
-        .trx-item-entry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .trx-item-select { grid-column: 1 / -1; }
-        .trx-item-add { grid-column: 1 / -1; padding-top: 0; }
-    }
-</style>

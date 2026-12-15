@@ -1,35 +1,24 @@
-<div class="modal fade" id="editSignatureModal">
+<div class="modal fade trx-modal" id="editSignatureModal" tabindex="-1" aria-labelledby="editSignatureModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header bg-core">
-                Edit Signature
+            <div class="modal-header">
+                <h5 class="modal-title" id="editSignatureModalLabel">Update Signature</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <div id="signatureContainer" hidden>
-                   
-                </div>
-                <fieldset class="scheduler-border">
-                <legend class="scheduler-border"> Update Signature Here</legend>
-                    <div id="signature-pad" class="m-signature-pad">
-                        <div class="m-signature-pad--body">
-                            <canvas id="canvas" width="450" height="150"></canvas>
-                            <span  style="color:red;" class="message_error text-red block signature_error"></span>
-                        </div>
+                <div id="signature-pad" class="m-signature-pad">
+                    <div class="m-signature-pad--body">
+                        <canvas id="canvas" class="ui-signature-pad" width="450" height="150"></canvas>
+                        <span class="message_error signature_error"></span>
                     </div>
-                </fieldset>
-
-             
+                </div>
             </div>
-            <div class="modal-footer justify-content-end">
-                <button id="clear" class="btn btn-warning btn-sm" style="float: right" title="Reset">
-                    <i class="fa-solid fa-rotate-right"></i>
-                </button>
-                <button id="btnSaveSignature" type="button" class="btn btn-success btn-sm" title="Save Signature">
-                    <i class="fas fa-check"></i>
-                </button>
+            <div class="modal-footer">
+                <button id="clear" type="button" class="btn btn-sm btn-outline-secondary mr-auto">Clear</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Cancel</button>
+                <button id="btnSaveSignature" type="button" class="btn btn-sm trx-btn-primary">Save</button>
             </div>
         </div>
     </div>

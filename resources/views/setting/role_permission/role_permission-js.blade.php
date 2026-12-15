@@ -53,6 +53,7 @@
 
         // Delete Role
             $('#roles_table').on('click','.deleteRoles', function(){
+                if(!confirm('Delete role "' + $(this).data('name') + '"?')) return
                 var data ={
                     'id':$(this).data('id')
                 }
@@ -73,6 +74,8 @@
         // Add Permission
             $('#btn_add_permission').on('click',function(){
                 $('.message_error').html('')
+                $('#option').val('view').trigger('change')
+                $('#permission_name').val('')
                 getCallback('permissionMenus',null,function(response){
                     swal.close();
                     $('#menus_name').empty();
@@ -115,6 +118,7 @@
 
         // Delete Permission
             $('#permission_table').on('click', '.deletePermission', function(){
+                if(!confirm('Delete permission "' + $(this).data('name') + '"?')) return
                 var data ={
                     'id':$(this).data('id')
                 }
@@ -152,25 +156,21 @@
                     var data=''
                     for(i = 0; i < response.data.length; i++ )
                     {
-                        data += `<tr style="text-align: center;">
-                                <td style="text-align: left;">${response.data[i]['name']==null?'':response.data[i]['name']}</td>
-                                <td style="width:25%;text-align:center">
-                                       
-                                        <button title="Detail" class="editRoles btn btn-sm btn-primary rounded"data-id="${response.data[i]['id']}" data-toggle="modal" data-target="#editRolesModal">
-                                            <i class="fas fa-solid fa-eye"></i>
-                                        </button>
-                                        <button title="Delete" class="deleteRoles btn btn-sm btn-danger"data-id="${response.data[i]['id']}">
-                                        <i class="fas fa-solid fa-trash"></i>
-                                        </button>   
-                                        
+                        data += `<tr>
+                                <td>${trxEscape(response.data[i]['name'])}</td>
+                                <td class="text-right">
+                                    <button type="button" class="editRoles btn btn-link" data-id="${response.data[i]['id']}" data-toggle="modal" data-target="#editRolesModal">Edit</button>
+                                    <button type="button" class="deleteRoles btn btn-link is-danger" data-id="${response.data[i]['id']}" data-name="${trxEscape(response.data[i]['name'])}">Delete</button>
                                 </td>
                             </tr>
                             `;
                     }
                         $('#roles_table > tbody:first').html(data);
                         $('#roles_table').DataTable({
-                            scrollX  : true,
-                            scrollY  :230
+                            scrollY  : '55vh',
+                            scrollCollapse : true,
+                            paging   : false,
+                            columnDefs: [{ targets: -1, orderable: false }]
                         }).columns.adjust()
                 },
                 error: function(xhr, status, error) {
@@ -199,21 +199,20 @@
                     var data=''
                     for(i = 0; i < response.data.length; i++ )
                     {
-                        data += `<tr style="text-align: center;">
-                                <td style="text-align: left;">${response.data[i]['name']==null?'':response.data[i]['name']}</td>
-                                <td style="width:25%;text-align:center">
-                                        <button title="Delete" class="deletePermission btn-sm btn btn-danger"data-id="${response.data[i]['id']}">
-                                        <i class="fas fa-solid fa-trash"></i>
-                                        </button>   
-                                        
+                        data += `<tr>
+                                <td>${trxEscape(response.data[i]['name'])}</td>
+                                <td class="text-right">
+                                    <button type="button" class="deletePermission btn btn-link is-danger" data-id="${response.data[i]['id']}" data-name="${trxEscape(response.data[i]['name'])}">Delete</button>
                                 </td>
                             </tr>
                             `;
                     }
                         $('#permission_table > tbody:first').html(data);
                         $('#permission_table').DataTable({
-                            scrollX  : true,
-                            scrollY  :230
+                            scrollY  : '55vh',
+                            scrollCollapse : true,
+                            paging   : false,
+                            columnDefs: [{ targets: -1, orderable: false }]
                         }).columns.adjust()
                 },
                 error: function(xhr, status, error) {

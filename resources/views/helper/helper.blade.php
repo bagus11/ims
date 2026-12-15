@@ -285,7 +285,7 @@
         }
         function trxStatus(row){
             if(row.status == 1) return { label : 'New', tone : 'new' }
-            if(row.status == 2) return { label : 'Partially Approved', tone : 'progress' }
+            if(row.status == 2) return { label : window.trxQueueLabel ? 'On Queue' + (row.step ? ' ' + row.step : '') : 'Partially Approved', tone : 'progress' }
             if(row.status == 3) return { label : 'On Progress', tone : 'progress' }
             if(row.status == 4) return { label : 'Checking', tone : 'progress' }
             if(row.status == 5) return { label : 'Revision', tone : 'revision' }

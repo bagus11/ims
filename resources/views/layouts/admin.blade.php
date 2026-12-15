@@ -31,6 +31,7 @@
           {{-- <link href="{{ asset('assets/select2/select2.min.css') }}" rel="stylesheet"> --}}
 
           <link href="{{ asset('assets/summernote/summernote.css') }}" rel="stylesheet">
+          @include('layouts.ui-style')
     </head>
     <body class="hold-transition sidebar-mini">
         <div class="wrapper">

@@ -63,37 +63,5 @@
 @include('transaction.multiple_request.modal.detail-request')
 @include('transaction.multiple_request.modal.update-request')
 @push('custom-js')
-<style>
-    .trx-toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        gap: 10px;
-        margin-bottom: 16px;
-    }
-    .trx-field label {
-        display: block;
-        margin-bottom: 2px;
-        font-size: 9px;
-        font-weight: 600;
-        color: #6c757d;
-    }
-    .trx-field input { width: 140px; font-size: 10px; height: 35px; }
-    .trx-field-select { width: 190px; }
-    .trx-toolbar-actions { display: flex; gap: 6px; margin-left: auto; }
-    .trx-toolbar-actions .btn { font-size: 10px; height: 35px; }
-    .table.trx-list thead th {
-        font-size: 9px;
-        vertical-align: middle;
-        border-bottom-width: 1px;
-        background-color: #f8f9fa;
-    }
-    .table.trx-list td { font-size: 9px; vertical-align: middle; }
-    .trx-list .btn { padding: 2px 10px; font-size: 9px; }
-    @media (max-width: 767.98px) {
-        .trx-field, .trx-field-select, .trx-field input { width: 100%; }
-        .trx-toolbar-actions { margin-left: 0; }
-    }
-</style>
 @include('transaction.multiple_request.multiple_request-js')
 @endpush

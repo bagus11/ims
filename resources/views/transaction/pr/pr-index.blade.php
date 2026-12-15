@@ -6,38 +6,41 @@
             <div class="col-md-12">
                 <div class="card card-radius">
                     <div class="card-header bg-core">
-                        <span style="font-size: 13px">Transaction List</span>
-                        <div class="card-tools">
-                            <button class="btn btn-primary btn-sm" id="btn_refresh" type="button" >
-                                <i class="fas fa-refresh"></i>
-                            </button>
-                            <button class="btn btn-success btn-sm" id="btn_add_pr" data-toggle="modal" type="button" data-target="#addPrModal">
-                                <i class="fas fa-plus"></i>
-                            </button>
-                           
-                          </div>
+                        Purchase Request
                     </div>
                     <div class="card-body">
-                        <table class="datatable-bordered nowrap display" id="pr_table">
+                        <div class="trx-toolbar">
+                            <div class="trx-toolbar-actions">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn_refresh">
+                                    <i class="fas fa-refresh"></i> Refresh
+                                </button>
+                                <button type="button" class="btn btn-sm trx-btn-primary" id="btn_add_pr">
+                                    <i class="fas fa-plus"></i> New Request
+                                </button>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-hover nowrap trx-list" id="pr_table">
                             <thead>
                                 <tr>
-                                    <th  style="text-align: center">Request Code</th>
-                                    <th  style="text-align: center">Location</th>
-                                    <th  style="text-align: center">User</th>
-                                    <th  style="text-align: center">Status</th>
-                                    <th  style="text-align: center">Action</th>
+                                    <th>Created</th>
+                                    <th>Request Code</th>
+                                    <th>Location</th>
+                                    <th>User</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Action</th>
                                 </tr>
                             </thead>
+                            <tbody></tbody>
                         </table>
                     </div>
-                    <div class="card-footer"></div>
                 </div>
             </div>
     </div>
 </div>
 @include('transaction.pr.modal.add-pr')
-@include('transaction.pr.modal.detail-pr')
-@include('transaction.pr.modal.update-pr')
+{{-- pop up detail dan finalize sama dengan Multiple Request --}}
+@include('transaction.multiple_request.modal.detail-request')
+@include('transaction.multiple_request.modal.update-request')
 @endsection
 @push('custom-js')
 @include('transaction.pr.pr-js')
