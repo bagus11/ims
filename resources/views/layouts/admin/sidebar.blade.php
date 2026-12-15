@@ -1,28 +1,31 @@
-<aside class="main-sidebar sidebar-dark-danger elevation-4" style="background-color: #6B92A4" >
-    <a href="" class="brand-link bg-white" style=" border-top-right-radius: 25px;">
+<aside class="main-sidebar sidebar-light-primary ims-sidebar">
+    <a href="{{ url('home') }}" class="brand-link">
         <div id="60_container" hidden>
-            <img src="{{asset('60.png')}}" height="30px" style="margin-left:auto;margin-right:auto;display:block" alt="">
+            <img src="{{asset('60.png')}}" alt="IMS">
         </div>
         <div id="logo_container">
-            <img src="{{asset('icon.png')}}" height="30px" style="margin-left:auto;margin-right:auto;display:block" alt="">
+            <img src="{{asset('icon.png')}}" alt="IMS">
         </div>
-        
-     </a>
+    </a>
     <div class="sidebar">
-        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+        @php
+            $sidebarWords = preg_split('/\s+/', trim(auth()->user()->name));
+            $sidebarInitials = strtoupper(mb_substr($sidebarWords[0] ?? '', 0, 1) . mb_substr($sidebarWords[1] ?? '', 0, 1));
+            $sidebarRole = auth()->user()->roles->pluck('name')->first();
+        @endphp
+        <div class="user-panel">
             <div class="image">
-                @php
-                    $profile = auth()->user()->gender == 1 ? 'profile.png' : 'female_final.png'
-                @endphp
-                <img src="{{URL::asset($profile)}}" class="img-circle elevation-2" alt="User Image">
-                
+                <span class="ims-avatar">{{ $sidebarInitials }}</span>
             </div>
             <div class="info">
-                <a href="#" class="d-block" style="font-size:14px; font-family: 'Poppins', sans-serif;margin-top:5px">{{auth()->user()->name}}</a>
+                <div class="ims-user-name">{{auth()->user()->name}}</div>
+                @if($sidebarRole)
+                    <div class="ims-user-role">{{ $sidebarRole }}</div>
+                @endif
             </div>
         </div>
-      
-        <nav class="mt-2">
+
+        <nav>
             <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
                 @php
                     $menus = DB::table('menus')
@@ -41,7 +44,7 @@
                         <li class="nav-item">
                             <a href="{{$item->link}}" class="nav-link">
                                 <ion-icon name="{{$item->icon}}"></ion-icon>
-                                <p class="ml-2" style=" font-family: 'Poppins', sans-serif;">{{$item->name}}</p>
+                                <p class="ml-2">{{$item->name}}</p>
                             </a>
                         </li>
                     @else
@@ -60,14 +63,13 @@
                             @endphp
                              <a href="#" class="nav-link">
                                 <ion-icon name="{{$item->icon}}"></ion-icon>
-                                <p class="ml-2" style="margin-top:-10px !mportant">{{$item->name}}<i class="right fas fa-angle-left"></i></p>
+                                <p class="ml-2">{{$item->name}}<i class="right fas fa-angle-left"></i></p>
                             </a>
                             <ul class="nav nav-treeview">
                                 @foreach ($submenus as $row)
-                                    <li class="nav-item" style="width:100%">
-                                        <a href="{{$row->link}}" class="nav-link ml-2">
-                                            <i class="far fa-circle nav-icon"></i>
-                                            <p style=" font-family: 'Poppins', sans-serif;">{{$row->name}}</p>
+                                    <li class="nav-item">
+                                        <a href="{{$row->link}}" class="nav-link">
+                                            <p>{{$row->name}}</p>
                                         </a>
                                     </li>
                                 @endforeach

@@ -1,37 +1,25 @@
-<nav class="main-header navbar navbar-expand  navbar-dark " style="background-color: #6B92A4">
-
-    <ul class="navbar-nav">
+<nav class="main-header navbar navbar-expand navbar-white navbar-light ims-navbar">
+    <ul class="navbar-nav align-items-center">
         <li class="nav-item">
-            <a class="nav-link" id="collapse_id" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+            <a class="nav-link" id="collapse_id" data-widget="pushmenu" href="#" role="button" aria-label="Toggle menu"><i class="fas fa-bars"></i></a>
         </li>
+        <li class="nav-item ims-page-title">@yield('title')</li>
     </ul>
-    <ul class="navbar-nav ml-auto"  >
-        <li class="nav-item">
-            <a href="#" data-toggle ="dropdown" class="nav-link" id="">
-                <i class="fas fa-user"></i>
+    <ul class="navbar-nav ml-auto">
+        <li class="nav-item dropdown">
+            <a href="#" data-toggle="dropdown" class="nav-link ims-user-menu" aria-haspopup="true" aria-expanded="false">
+                <span>{{ auth()->user()->name }}</span>
+                <i class="fas fa-angle-down"></i>
             </a>
-        </li>
-       <li class="nav-item dropdown">
-            <a href="#" data-toggle ="dropdown" class="nav-link">
-                <i class="fas fa-user"></i>
-            </a>
-            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right" style=" font-family: 'Poppins', sans-serif;">  
-             
+            <div class="dropdown-menu dropdown-menu-right ims-user-dropdown">
+                <a href="{{route('setting_password')}}" class="dropdown-item">Setting</a>
                 <div class="dropdown-divider"></div>
-              
-                <a href="{{route('setting_password')}}" class="dropdown-item">
-                    <i class="fas fa-tools mr-2"></i>Setting<span class="float-right text-muted text-sm"></span>
-                </a>
-            
-                    <div class="dropdown-divider"></div>
-                    
-                    <a href="{{ route('logout') }}"
-                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="dropdown-item dropdown-footer">
-                    <i class="fa-solid fa-power-off mr-2"></i> Log Out</a>
-                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                        @csrf
-                    </form>
-              </div>
-       </li>
+                <a href="{{ route('logout') }}"
+                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="dropdown-item">Log Out</a>
+                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                    @csrf
+                </form>
+            </div>
+        </li>
     </ul>
 </nav>
