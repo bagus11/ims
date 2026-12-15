@@ -175,6 +175,7 @@ Route::group(['middleware' => ['auth']], function() {
                 Route::get('getTopRequestedProduct', [TransactionProductController::class, 'getTopRequestedProduct'])->name('getTopRequestedProduct');
                 Route::get('getPICReq', [TransactionProductController::class, 'getPICReq'])->name('getPICReq');
                 Route::get('print_stock_move/{from}/{date}/{productFilter}/{officeFilter}/{reqFilter}/{categoryFilter}',[TransactionProductController::class, 'print_stock_move']);
+                Route::get('export_stock_move/{from}/{to}/{productFilter}/{officeFilter}/{reqFilter}/{categoryFilter}',[TransactionProductController::class, 'export_stock_move']);
                 Route::get('print_ir/{request_code}',[TransactionProductController::class, 'print_ir']);
                 Route::get('print_pr/{request_code}',[TransactionProductController::class, 'print_pr']);
               

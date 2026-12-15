@@ -244,10 +244,13 @@ class MultipleRequestController extends Controller
                  ProductModel::where('product_code',$row->product_code)->update([
                    'quantity'=>$finalResult,
                    'quantity_buffer'=>$finalBuffer
-               
+
                ]);
-               HistoryProduct_model::insert($post_array);
              }
+             }
+             // sekali di luar loop: di dalam loop array-nya menumpuk dan stock move tersimpan ganda
+             if($request->update_approvalId == 6 && count($post_array) > 0){
+                 HistoryProduct_model::insert($post_array);
              }
              ItemRequestModel::where('request_code',$dataOld->request_code)->update($post);
              ItemRequestDetail::create($post_log);

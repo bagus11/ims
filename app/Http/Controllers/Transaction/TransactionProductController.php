@@ -10,10 +10,12 @@ use App\Models\Transaction\HistoryProduct_model;
 use App\Models\Transaction\ItemRequestDetail;
 use App\Models\Transaction\ItemRequestModel;
 use App\Models\Transaction\PurchaseModel;
+use App\Exports\StockMoveReport;
 use App\Models\MasterLocation;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 use Mockery\Undefined;
 use \Mpdf\Mpdf as PDF;
 class TransactionProductController extends Controller
@@ -21,130 +23,82 @@ class TransactionProductController extends Controller
     function index() {
         return view('transaction.history_product.history_product-index');
     }
+    // Query dasar Stock Move, dipakai tabel, PDF dan Excel supaya isinya selalu sama.
+    private function stockMoveQuery($from, $to, $office = null, $product = null, $pic = null, $category = null) {
+        $clean = function ($value) {
+            return in_array($value, [null, '', '*', 'undefined', 'null'], true) ? null : $value;
+        };
+        $office   = $clean($office);
+        $product  = $clean($product);
+        $pic      = $clean($pic);
+        $category = $clean($category);
+        $start    = date('Y-m-d 00:00:00', strtotime($from));
+        $end      = date('Y-m-d 00:00:00', strtotime($to . ' +1 day'));
+        $user     = auth()->user();
+
+        $query = HistoryProduct_model::with([
+            'itemRelation',
+            'desLocationRelation',
+            'transactionRelation.userRelation',
+            'locationRelation',
+        ])
+        ->where('created_at', '>=', $start)
+        ->where('created_at', '<', $end)
+        // satu baris per (transaksi, produk): data lama bisa tersimpan ganda
+        ->whereIn('id', function ($sub) use ($start, $end) {
+            $sub->from('history_product_model')
+                ->selectRaw('MIN(id)')
+                ->where('created_at', '>=', $start)
+                ->where('created_at', '<', $end)
+                ->groupBy('request_code', 'product_code');
+        });
+
+        if ($office !== null) {
+            $query->where('source_location', $office);
+        }
+        if ($product !== null) {
+            $productModel = ProductModel::find($product);
+            $query->where('product_code', $productModel ? $productModel->product_code : '');
+        }
+        if ($pic !== null) {
+            $query->whereHas('transactionRelation', function ($q) use ($pic) {
+                $q->where('user_id', $pic);
+            });
+        }
+        $isGm = $user->hasPermissionTo('get-only_gm-master_product');
+        $query->whereHas('itemRelation', function ($q) use ($user, $isGm, $category) {
+            if ($category !== null) {
+                $q->where('category_id', $category);
+            }
+            if (!$isGm) {
+                $q->where('department_id', $user->departement)
+                  ->where('location_id', $user->kode_kantor);
+            }
+        });
+
+        return $query->orderBy('id', 'desc');
+    }
     function getHistoryProduct(Request $request) {
         ini_set('max_execution_time','60000');
-        // $totalData      = HistoryProduct_model::with([
-        //     'itemRelation',
-        //     'desLocationRelation',
-        //     'transactionRelation.userRelation',
-        //     'locationRelation',
-        //     'transactionRelation',
-        // ])->count();
-        // $limit          = $request->length;
-        // $start          = $request->start;
-        // $query      = HistoryProduct_model::with([
-        //                 'itemRelation',
-        //                 'desLocationRelation',
-        //                 'transactionRelation.userRelation',
-        //                 'locationRelation',
-        //                 'transactionRelation',
-        //             ])->orderBy('id', 'desc')->offset($start)->limit($limit);
-        // if(is_null($request->search['value'])){
-
-        // // dd($query->get());
-        // }else{
-        //     $search     = $request->search['value'];
-        //     $query      =HistoryProduct_model::with([
-        //                             'itemRelation',
-        //                             'desLocationRelation',
-        //                             'transactionRelation.userRelation:name',
-        //                             'locationRelation:name',
-        //                             'transactionRelation:name',
-        //                         ])
-        //                         ->whereHas('itemRelation', function($query) use($search){
-        //                             return $query->where('name','like','%'.$search.'%');
-        //                         })
-        //                         ->whereHas('transactionRelation.userRelation', function($query) use($search){
-        //                             return $query->where('name','like','%'.$search.'%');
-        //                         })
-        //                         ->orderBy('id','desc')
-        //                         ->offset($start)
-        //                         ->limit($limit);
-        //     $totalData  = HistoryProduct_model::with([
-        //                             'itemRelation',
-        //                             'desLocationRelation',
-        //                             'transactionRelation.userRelation',
-        //                             'locationRelation',
-        //                             'transactionRelation',
-        //                         ])
-        //                         ->whereHas('itemRelation', function($query) use($search){
-        //                             return $query->where('name','like','%'.$search.'%');
-        //                         })
-        //                         ->whereHas('transactionRelation.userRelation', function($query) use($search){
-        //                             return $query->where('name','like','%'.$search.'%');
-        //                         })
-        //                         ->orderBy('id', 'desc')
-        //                         ->count();
-        // }
-        // $data=[];
-        // if(count($query->get()) > 0 ){
-        //     foreach($query->get() as $row){
-        //         $datetimeExplode = explode(' ',  $row['created_at']);
-
-        //         $arrData =[
-        //             'created_at'            =>$datetimeExplode[0].' '.$datetimeExplode[1],
-        //             'request_code'          => $row['request_code'],
-        //             'item_name'             => $row['itemRelation']['name'],
-        //             'location_name'         => $row['locationRelation']['name'],
-        //             'des_location_name'     => $row['desLocationRelation']['name'],
-        //             'quantity'              => $row['quantity'],
-        //             'quantity_request'      => $row['quantity_request'],
-        //             'quantity_result'       => $row['quantity_result'],
-        //             'pcs'                   => 'pcs',
-        //             'pic'                   => $row['transactionRelation']['userRelation']['name'],
-
-        //         ];
-        //         array_push($data,$arrData);
-        //     }
-        // }
-        // return response()->json([
-        //     'draw'              => intval($request->draw),
-        //     'recordsTotal'      => intval($totalData),
-        //     'recordsFiltered'   => intval($totalData),
-        //     'data'              => $data
-        // ]);
-            $productCode = '';
-            if ($request->productFilter) {
-                $productFilter = ProductModel::find($request->productFilter);
-                if ($productFilter) {
-                    $productCode = $productFilter->product_code;
-                }
-            }
-            $user = auth()->user();
-            $query = HistoryProduct_model::with([
-                'itemRelation',
-                'desLocationRelation',
-                'transactionRelation.userRelation',
-                'locationRelation',
-                'transactionRelation',
-            ]);
-            $query->whereBetween(DB::raw('DATE(created_at)'), [$request->from, $request->to]);
-            $query->where('source_location', 'like', '%' . $request->officeFilter . '%');
-            if($productCode !='') $query->where('product_code', $productCode);
-            $query->whereHas('transactionRelation', function($query) use ($request) {
-                $query->where('user_id', 'like', '%' . $request->reqFilter . '%');
-            });
-            if ($user->hasPermissionTo('get-only_gm-master_product')) {
-                $query->whereHas('itemRelation', function($query) use ($request) {
-                    if($request->categoryFilter == null) {
-                        return;
-                    }else{
-                        $query->where('category_id', $request->categoryFilter);
-                    }
-                    $query->where('department_id', 'like', '%%');
-                });
-            } else {
-                // dd('test');
-                $query->whereHas('itemRelation', function($query) use ($user) {
-                    $query->where('department_id', $user->departement);
-                })->whereHas('itemRelation', function($query) use($user) {
-                    $query->where('location_id', $user->kode_kantor);
-                });
-            }
-            $data = $query->orderBy('id', 'desc')->get();
-            return response()->json([
-                'data' => $data
-            ]);
+        $request->validate([
+            'from' => 'required|date_format:Y-m-d',
+            'to'   => 'required|date_format:Y-m-d',
+        ]);
+        $data = $this->stockMoveQuery(
+            $request->from,
+            $request->to,
+            $request->officeFilter,
+            $request->productFilter,
+            $request->reqFilter,
+            $request->categoryFilter
+        )->get();
+        return response()->json([
+            'data' => $data
+        ]);
+    }
+    function export_stock_move($from, $to, $productFilter, $officeFilter, $reqFilter, $categoryFilter) {
+        $rows = $this->stockMoveQuery($from, $to, $officeFilter, $productFilter, $reqFilter, $categoryFilter)->get();
+        return Excel::download(new StockMoveReport($rows), 'Stock Move ' . $from . ' - ' . $to . '.xlsx');
     }
     function getHistoryProductDashboard(Request $request) {
         $user = auth()->user();
@@ -156,6 +110,11 @@ class TransactionProductController extends Controller
             'transactionRelation',
         ]);
         $query->whereBetween(DB::raw('DATE(created_at)'), [$request->from, $request->to]);
+        $query->whereIn('id', function ($sub) {
+            $sub->from('history_product_model')
+                ->selectRaw('MIN(id)')
+                ->groupBy('request_code', 'product_code');
+        });
         if ($user->hasPermissionTo('get-only_gm-master_product')) {
             $query->whereHas('itemRelation', function($query) {
                 $query->where('department_id', 'like', '%%');
@@ -261,41 +220,7 @@ class TransactionProductController extends Controller
         ini_set('pcre.backtrack_limit', '10000000000');
         ini_set('pcre.recursion_limit', '10000000000');
         set_time_limit(60000);
-        $productCode = '';
-            if($productFilter != '*'){
-                $productFilter = ProductModel::find($productFilter);
-                $productCode = $productFilter->product_code;
-            }
-            $officeString = $officeFilter == '*' ? '' : $officeFilter;
-            $reqString  = $reqFilter =='*' ?'' : $reqFilter;
-            $data_stok = HistoryProduct_model::with([
-                'itemRelation',
-                'desLocationRelation',
-                'transactionRelation.userRelation',
-                'locationRelation',
-                'transactionRelation',
-            ])
-            ->whereBetween(DB::raw('DATE(created_at)'), [$from, $to])
-            ->where('source_location','like','%'.$officeString.'%')
-            ->where('product_code','like','%'.$productCode.'%')
-            ->whereHas('transactionRelation',function($query) use($reqString){
-                $query->where('user_id', 'like', '%'.$reqString .'%');
-            })
-            ->whereHas('itemRelation', function($query) use ($categoryFilter) {
-                // dd($categoryFilter == "undefined");
-                if (!isset($categoryFilter) || $categoryFilter === '*' || empty($categoryFilter)) {
-                }else if($categoryFilter == 'undefined') {
-                    $category = CategoryModel::where('department_id', auth()->user()->departement)->first();
-                    $query->where('category_id', $category->id);
-
-                } else {
-                    $query->where('category_id', $categoryFilter);
-                }
-                $query->where('department_id', 'like', '%%');
-            })
-            ->orderBy('created_at','desc')
-            ->get();
-            // dd($data_stok->toSql(), $data_stok->getBindings());
+            $data_stok = $this->stockMoveQuery($from, $to, $officeFilter, $productFilter, $reqFilter, $categoryFilter)->get();
             $data =[
                 'data'=>$data_stok,
                 'from'=>$from,

@@ -44,11 +44,7 @@
             
                 $i = 0;
             @endphp
-            {{$data}}
             @forelse ($data as $item)
-                    @php
-                        $remark = str_replace(['<p>', '</p>'], '', $item->transactionRelation->remark);
-                    @endphp
                  <tr>
                     <td style="text-align:center;width:5%">{{ $i + 1 }}</td>
                     <td style="text-align:center;width:10%">{{ $item->created_at }}</td>
