@@ -88,8 +88,45 @@
             $(document).on('click', '.dropdown-menu', function (e) {
               e.stopPropagation();
             });
+            // Select2 global fix (semua menu lewat sini):
+            // 1. Select di dalam modal -> dropdown ditempel ke .modal-content, supaya list
+            //    tidak lepas/naik saat modal di-scroll dan fokus tidak direbut modal bootstrap.
+            // 2. Pemanggilan .select2() tanpa opsi pada select yang sudah aktif (dipakai sebagai
+            //    getter di banyak file) tidak lagi me-reset konfigurasi.
+            (function ($) {
+                var originalSelect2 = $.fn.select2;
+                var patchedSelect2 = function (options) {
+                    if (typeof options === 'string') {
+                        return originalSelect2.apply(this, arguments);
+                    }
+                    this.each(function () {
+                        var $el = $(this);
+                        if ($el.data('select2') && $.isEmptyObject(options)) {
+                            return;
+                        }
+                        var opts = $.extend({ width: '100%' }, options);
+                        var $modal = $el.closest('.modal');
+                        if ($modal.length) {
+                            opts.dropdownParent = $modal.find('.modal-content').first();
+                        }
+                        originalSelect2.call($el, opts);
+                    });
+                    return this;
+                };
+                $.extend(patchedSelect2, originalSelect2);
+                $.fn.select2 = patchedSelect2;
+
+                // jQuery 3.6+ : kolom search select2 tidak otomatis fokus saat dibuka (tidak bisa ngetik)
+                $(document).on('select2:open', function (e) {
+                    var instance = $(e.target).data('select2');
+                    if (!instance) return;
+                    var $search = (instance.dropdown && instance.dropdown.$search) || (instance.selection && instance.selection.$search);
+                    if ($search && $search.length) {
+                        setTimeout(function () { $search[0].focus(); }, 0);
+                    }
+                });
+            })(jQuery);
             $(document).ready(function(){
-                $(".select2").select2();
                 $('.select2').select2({ dropdownCssClass: "selectOption2"});
                 $.ajaxSetup({
                     headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
@@ -165,8 +202,6 @@
               });
           }
        
-          $(".select2").select2({ width: '300px', dropdownCssClass: "bigdrop" });
-          
          
        </script>
        <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">

@@ -30,17 +30,6 @@
             }) 
         })
         var array_item =[];
-        $(document).ready(function() {
-            $('#addRequestModal').on('shown.bs.modal', function () {
-                $('#select_product').select2({
-                    dropdownParent: $('#addRequestModal'),
-                    dropdownCssClass: 'selectOption2'
-                });
-            });
-          
-           
-        });
-        var array_item =[];
         $(document).on('click', '.dropdown-menu', function (e) {
             e.stopPropagation();
         });
