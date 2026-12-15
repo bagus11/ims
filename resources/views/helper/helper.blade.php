@@ -285,7 +285,7 @@
         }
         function trxStatus(row){
             if(row.status == 1) return { label : 'New', tone : 'new' }
-            if(row.status == 2) return { label : window.trxQueueLabel ? 'On Queue' + (row.step ? ' ' + row.step : '') : 'Partially Approved', tone : 'progress' }
+            if(row.status == 2) return { label : window.trxQueueLabel || row.request_type == 4 ? 'On Queue' + (row.step ? ' ' + row.step : '') : 'Partially Approved', tone : 'progress' }
             if(row.status == 3) return { label : 'On Progress', tone : 'progress' }
             if(row.status == 4) return { label : 'Checking', tone : 'progress' }
             if(row.status == 5) return { label : 'Revision', tone : 'revision' }
@@ -384,6 +384,29 @@
             $('#update_comment').val('')
             $('#updateProgressModal .message_error').html('')
             $('#btn_update_progress').prop('disabled', false)
+        }
+        // Pop up approval (Dashboard dan halaman Assignment)
+        function fillTrxApproval(response){
+            var detail = response.detail
+            renderTrxHeader('assignment', detail)
+            renderTrxLog('assignment_log', response.log, detail)
+            if(detail.item_relation == null){
+                renderTrxItems('assignment_item_table', response.log_item)
+            }else{
+                var current = parseInt(detail.item_relation.quantity)
+                var requested = parseInt(detail.quantity_request)
+                renderTrxItems('assignment_item_table', [{
+                    'item_name' : detail.item_relation.name,
+                    'quantity' : detail.item_relation.quantity,
+                    'quantity_request' : detail.quantity_request,
+                    'quantity_result' : detail.request_type != 2 ? current - requested : current + requested,
+                    'uom' : detail.item_relation.uom,
+                }])
+            }
+            $('#transaction_code').val(detail.request_code)
+            $('#select_approval').val('').trigger('change')
+            $('#approve_comment').val('')
+            $('#approvalTransactionModal .message_error').html('')
         }
     // Transaction detail
 

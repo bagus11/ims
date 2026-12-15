@@ -1,126 +1,95 @@
-<div class="modal fade" id="approvalTransactionModal">
-    <div class="modal-dialog modal-lg">
+<div class="modal fade trx-modal" id="approvalTransactionModal" tabindex="-1" aria-labelledby="assignment_transaction_code" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
-            <div class="modal-header bg-core">
-                Approval Transaction
+            <div class="modal-header">
+                <div class="trx-head">
+                    <h5 class="modal-title" id="assignment_transaction_code"></h5>
+                    <span id="assignment_status"></span>
+                </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-                <div class="modal-body">
-                 <div class="container">
-                    <fieldset class="scheduler-border">
-                        <legend class="scheduler-border"> General Transaction</legend>
-                        <div class="container">
-                            <div class="row">
-                                <div class="col-md-3 mt-2">
-                                    <span style="font-size:11px">Transaction Code</span>
-                                </div>
-                                <div class="col-md-3 mt-2">
-                                    <span style="font-size:11px" id="transaction_code"></span>
-                                    <span style="font-size:11px" id="assignment_transaction_code"></span>
-                                </div>
-    
-                                <div class="col-md-3 mt-2">
-                                    <span style="font-size:11px">Source Location</span>
-                                </div>
-                                <div class="col-md-3 mt-2">
-                                    <span style="font-size:11px" id="assignment_location_id"></span>
-                                </div>
-                                <div class="col-md-3 mt-2">
-                                    <span style="font-size:11px">Destination Location</span>
-                                </div>
-                                <div class="col-md-3 mt-2">
-                                    <span style="font-size:11px" id="assignment_des_location"></span>
-                                </div>
-                                <div class="col-md-3 mt-2">
-                                    <span style="font-size:11px">Status</span>
-                                </div>
-                                <div class="col-md-3 mt-2">
-                                    <span style="font-size:11px" id="assignment_status"></span>
-                                </div>
-                                <div class="col-md-3 mt-2">
-                                    <span style="font-size:11px">User</span>
-                                </div>
-                                <div class="col-md-9 mt-2">
-                                    <span style="font-size:11px" id="assignment_user_id"></span>
-                                </div>
-                                <div class="col-md-3 mt-2">
-                                    <span style="font-size:11px">Current Approval</span>
-                                </div>
-                                <div class="col-md-9 mt-2">
-                                    <span style="font-size:11px" id="assignment_approval_id"></span>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-3 mt-2">
-                                    <p>Additional Info</p>
-                                </div>
-                                <div class="col-9 mt-2">
-                                    <textarea name="assignment_remark" class="form-control" disabled id="assignment_remark"></textarea>
-                                </div>
-                            </div>
-                        </div>
-                    </fieldset>
-                    <fieldset class="scheduler-border">
-                        <legend class="scheduler-border"> Detail Item </legend>
-                        <div class="row justify-content-center">
-                            <div class="col-md-11">
-                                <table class="datatable-bordered nowrap display" id="assignment_item_table">
-                                    <thead>
-                                        <tr>
-                                            <th rowspan="2"  style="text-align: center">No</th>
-                                            <th rowspan="2"  style="text-align: center">Item Name</th>
-                                            <th colspan="3"  style="text-align: center">Quantity</th>
-                                            <th rowspan="2"  style="text-align: center">UOM</th>
-                                        </tr>
-                                        <tr>
-                                            <th>Current</th>
-                                            <th>Request</th>
-                                            <th>Result</th>
-                                        </tr>
-                                    </thead>
-                                </table>
-                            </div>
-                        </div>
+            <div class="modal-body">
+                <input type="hidden" id="transaction_code">
+                <dl class="trx-meta">
+                    <div>
+                        <dt>Type</dt>
+                        <dd id="assignment_type"></dd>
+                    </div>
+                    <div>
+                        <dt>Created</dt>
+                        <dd id="assignment_created_at"></dd>
+                    </div>
+                    <div>
+                        <dt>PIC</dt>
+                        <dd id="assignment_user_id"></dd>
+                    </div>
+                    <div>
+                        <dt>Source Location</dt>
+                        <dd id="assignment_location_id"></dd>
+                    </div>
+                    <div>
+                        <dt>Destination Location</dt>
+                        <dd id="assignment_des_location"></dd>
+                    </div>
+                    <div>
+                        <dt>Current Approval</dt>
+                        <dd id="assignment_approval_id"></dd>
+                    </div>
+                    <div>
+                        <dt>Attachment</dt>
+                        <dd id="assignment_attachment"></dd>
+                    </div>
+                    <div class="trx-meta-wide">
+                        <dt>Remark</dt>
+                        <dd class="trx-remark" id="assignment_remark"></dd>
+                    </div>
+                </dl>
 
-                    </fieldset>
-                    <fieldset class="scheduler-border">
-                        <legend class="scheduler-border"> Approval Transaction</legend>
-                        <div class="row">
-                            <div class="col-md-3 mt-2">
-                                <span style="font-size:11px">Approval</span>
-                            </div>
-                            <div class="col-md-4 mt-2">
-                                <select name="select_assign_approval" class="form-select" style="font-size:11px;padding:5px;width:100%" id="select_approval">
-                                    <option value="">Choose Approval</option>
-                                    <option value="1">Approve</option>
-                                    <option value="7">Reject</option>
-                                </select>
-                                <input type="hidden" id="approval_id">
-                                <span  style="color:red;font-size:9px" class="message_error text-red block approval_id_error"></span>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-3 mt-2">
-                                <span style="font-size:11px">Comment</span>
-                            </div>
-                            <div class="col-md-9 mt-2">
-                                <textarea name="approve_comment" class="summernote" id="approve_comment" cols="30" rows="10"></textarea>
-                                <span  style="color:red;font-size:9px" class="message_error text-red block approve_comment_error"></span>
-                            </div>
-                        </div>
-                    </fieldset>
+                <div class="trx-section">Items <span id="assignment_item_table_count"></span></div>
+                <div class="table-responsive">
+                    <table class="table table-sm trx-table" id="assignment_item_table">
+                        <thead>
+                            <tr>
+                                <th class="trx-num">No</th>
+                                <th>Item</th>
+                                <th class="text-right">Current</th>
+                                <th class="text-right">Request</th>
+                                <th class="text-right">Result</th>
+                                <th>UOM</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
 
-                   
-                 </div>
+                <div class="trx-section">Log</div>
+                <ol class="trx-steps" id="assignment_log"></ol>
+
+                <div class="trx-section">Approval</div>
+                <div class="trx-form-row mt-3">
+                    <div>
+                        <label for="select_approval">Decision</label>
+                        <select name="select_assign_approval" class="form-control form-control-sm" id="select_approval">
+                            <option value="">Choose Decision</option>
+                            <option value="1">Approve</option>
+                            <option value="7">Reject</option>
+                        </select>
+                        <input type="hidden" id="approval_id">
+                        <span class="message_error approval_id_error"></span>
+                    </div>
+                    <div class="trx-form-row-wide">
+                        <label for="approve_comment">Comment</label>
+                        <textarea name="approve_comment" class="form-control form-control-sm" id="approve_comment" rows="3"></textarea>
+                        <span class="message_error approve_comment_error"></span>
+                    </div>
                 </div>
-                <div class="modal-footer justify-content-end">
-                    <button id="btn_save_approval" type="button" class="btn btn-md btn-success">
-                        <i class="fa-solid fa-check"></i>
-                    </button>
-                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Cancel</button>
+                <button id="btn_save_approval" type="button" class="btn btn-sm trx-btn-primary">Save</button>
+            </div>
         </div>
     </div>
 </div>
-

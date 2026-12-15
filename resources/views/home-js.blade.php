@@ -155,69 +155,14 @@
         // Assignment
         onChange('select_approval','approval_id')
         $('#assignment_table').on('click','.approvalTransaction', function(){
-            $('#approve_comment').summernote('reset');
-            $('#select_approval').val('').trigger('change')
             var data = {
-                        'id':$(this).data('tc') ,
-                        'des':$(this).data('des') ,
-                    }
-                   
-                    getCallback('detailPurchaseTransaction',data,function(response){
-                        console.log(response)
-                        swal.close()
-                        var status ='';
-                        if(response.detail.status == 1){
-                            status ='NEW'
-                        }else if(response.detail.status == 2){
-                            status ='On Queue'
-                        }else if( response.detail.status == 3){
-                            status ='On Progress'
-                        }else if( response.detail.status == 4){
-                            status ='Checking'
-                        }else if(response.detail.status == 5){
-                            status ='Revision'
-                        }else if(response.detail.status == 6){
-                            status ='Done'
-                        }else{
-                            status ='Reject'
-
-                        }
-                        if(response.detail.item_relation == null){
-                            mappingTableItem(response.log_item,'assignment_item_table')
-                        }else{
-                            var result = 0;
-                           if(response.detail.request_type != 2){
-                              
-                               result = parseInt(response.detail.item_relation.quantity) - parseInt(response.detail.quantity_request)
-                           }else{
-                               result = parseInt(response.detail.item_relation.quantity) + parseInt(response.detail.quantity_request)
-                           }
-                          
-                           var array_push =[]
-                           var data ={
-                               'item_name' : response.detail.item_relation.name,
-                               'quantity' : response.detail.item_relation.quantity,
-                               'quantity_request' : response.detail.quantity_request,
-                               'quantity_result' : result,
-                               'uom' : response.detail.item_relation.uom,
-                           }
-                           array_push.push(data)
-                           mappingTableItem(array_push,'assignment_item_table')
-                        }
-                        // if(response.detail.request_type == 4 ){
-                        // }else{
-                       
-                        // }
-                        $('#transaction_code').val(response.detail.request_code)
-                        $('#assignment_transaction_code').html(': '+ response.detail.request_code)
-                        $('#assignment_location_id').html(': '+response.detail.location_relation.name)
-                        $('#assignment_des_location').html(': '+response.detail.des_location_relation.name)
-                        $('#assignment_remark').summernote('code',response.detail.remark)
-                        $('#assignment_user_id').html(': ' + response.detail.user_relation.name)
-                        $('#assignment_approval_id').html(': ' + response.detail.approval_relation.name)
-                        $('#assignment_status').html(': ' + status)
-
-                    })
+                'id':$(this).data('tc') ,
+                'des':$(this).data('des') ,
+            }
+            getCallback('detailPurchaseTransaction',data,function(response){
+                swal.close()
+                fillTrxApproval(response)
+            })
         })
 
         $('#btn_save_approval').on('click', function(){
