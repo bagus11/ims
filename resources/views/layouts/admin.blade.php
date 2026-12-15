@@ -320,24 +320,49 @@ p {
 }
 
 /* Pagination buttons */
+/* Dengan DataTables Bootstrap 4, .paginate_button adalah <li> dan tombolnya .page-link di dalamnya:
+   yang diberi gaya cukup .page-link, supaya tidak jadi kotak di dalam kotak. */
+.dataTables_wrapper .dataTables_paginate .pagination {
+    margin: 12px 0 0;
+    justify-content: flex-end;
+}
 .dataTables_wrapper .dataTables_paginate .paginate_button {
-    padding: 5px 12px;
-    border-radius: 4px;
+    padding: 0;
     margin: 0 2px;
     border: none;
-    background: #f8f9fa;
-    font-size: 9px !important;
-    height: 30px !important;
-    margin-top: 10px !important;
-    transition: all 0.3s ease;
+    background: transparent;
 }
 .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-    background: #007bff;
-    color: #fff !important;
+    background: transparent;
+    border: none;
 }
-.dataTables_wrapper .dataTables_paginate .paginate_button.current {
-    background: #007bff;
-    color: #fff !important;
+.dataTables_wrapper .dataTables_paginate .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    background: #fff;
+    color: #495057;
+    font-size: 9px;
+    line-height: 1;
+    box-shadow: none;
+}
+.dataTables_wrapper .dataTables_paginate .page-item:not(.active):not(.disabled) .page-link:hover {
+    background: #f1f3f5;
+    color: #212529;
+}
+.dataTables_wrapper .dataTables_paginate .page-item.active .page-link {
+    background: #6B92A4;
+    border-color: #6B92A4;
+    color: #fff;
+}
+.dataTables_wrapper .dataTables_paginate .page-item.disabled .page-link {
+    background: #fff;
+    color: #adb5bd;
 }
 
 /* Sorting icon with FontAwesome */
